@@ -1,0 +1,25 @@
+/* Sticky download button (one file for every app page).
+   Built by sticky-download.1.js; shows the official App Store / Google Play badge, phones only. */
+.sd {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: flex; justify-content: center;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  pointer-events: none;
+  transform: translateY(110%); opacity: 0; visibility: hidden;
+  transition: transform .25s ease, opacity .25s ease, visibility 0s linear .25s;
+}
+.sd.sd-on { transform: none; opacity: 1; visibility: visible; transition-delay: 0s; }
+.sd-btn {
+  pointer-events: auto; display: block; line-height: 0;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .45));
+}
+.sd-btn img { display: block; width: auto; }
+.sd-apple img { height: 66px; }
+/* Google's badge file has about 10% empty margin around it */
+.sd-play img { height: 88px; margin: -11px -11px; }
+.sd-btn:active { transform: scale(.97); }
+.sd-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 10px; }
+body.sd-pad { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) { .sd { transition: none; } }
+@media (min-width: 820px) { .sd { display: none; } }

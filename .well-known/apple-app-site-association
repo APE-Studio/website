@@ -2,13 +2,45 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["5Q2J6THTWZ.com.apestudios.pott"],
+        "appIDs": [
+          "5Q2J6THTWZ.com.apestudios.pott"
+        ],
         "components": [
-          { "/": "/pott/privacy/*", "exclude": true, "comment": "Pott privacy page stays in Safari" },
-          { "/": "/pott/terms/*", "exclude": true, "comment": "Pott terms page stays in Safari" },
-          { "/": "/pott/app/*", "exclude": true, "comment": "Pott app page stays in Safari" },
-          { "/": "/pott/support/*", "exclude": true, "comment": "Pott support page stays in Safari" },
-          { "/": "/pott/*", "comment": "Player link: /pott/#<team token>" }
+          {
+            "/": "/pott/privacy/*",
+            "exclude": true,
+            "comment": "Pott privacy page stays in Safari"
+          },
+          {
+            "/": "/pott/terms/*",
+            "exclude": true,
+            "comment": "Pott terms page stays in Safari"
+          },
+          {
+            "/": "/pott/app/*",
+            "exclude": true,
+            "comment": "Pott app page stays in Safari"
+          },
+          {
+            "/": "/pott/support/*",
+            "exclude": true,
+            "comment": "Pott support page stays in Safari"
+          },
+          {
+            "/": "/pott/*",
+            "comment": "Player link: /pott/#<team token>"
+          }
+        ]
+      },
+      {
+        "appIDs": [
+          "5Q2J6THTWZ.com.apestudios.offroadgauges"
+        ],
+        "components": [
+          {
+            "/": "/offroad-gauges/plan/*",
+            "comment": "A shared track: opens that plan in the app (offroad-dashboard#567)"
+          }
         ]
       }
     ]

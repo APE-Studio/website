@@ -39,7 +39,7 @@
   <p>Bump — APE Studios</p>
 </div></header>
 <main>
-<p><strong>Effective date:</strong> 22 November 2026<br>
+<p><strong>Effective date:</strong> 14 December 2026<br>
 <strong>Developer:</strong> APE Studios<br>
 <strong>Contact:</strong> <a href="mailto:support@apestudios.app">support@apestudios.app</a><br>
 <strong>Published at:</strong> <a href="https://apestudios.app/baby-bump/privacy/">https://apestudios.app/baby-bump/privacy/</a></p>
@@ -52,7 +52,8 @@ iPhone.</p>
 They leave only when you tap Share or Save to Photos.</strong> There is no account and no sign-in,
 and no server of ours ever receives a photo, a date, your due date or your
 name. The app does record how it is used (which screens you open, that you
-added a photo in week 12, that you made a comparison, and errors) under a
+added a photo in week 12, that you made a comparison, errors, and when the
+app crashes or freezes) under a
 random ID that is not linked to you, so we can fix problems and see what to
 build next — see App events below. If you subscribe to Bump Pro, Apple
 handles the payment and RevenueCat keeps an anonymous record of it (see
@@ -82,7 +83,7 @@ Importing uses the iOS photo picker, which shows the app only the pictures
 you choose and needs no permission.</p>
 <p><strong>Camera.</strong> The camera is used only when you tap to take a photo, and
 the picture goes straight into the app.</p>
-<p><strong>Deleting.</strong> Settings → Delete all app photos removes every photo and
+<p><strong>Deleting.</strong> Settings → Delete journey and photos removes every photo and
 its dates from this phone. Uninstalling the app does the same. Neither
 touches photos you exported or your iPhone backup, which follows Apple's
 own retention.</p>
@@ -119,8 +120,13 @@ on the phone and are sent later. Each record holds:</p>
   are recorded, never the date itself.</li>
 <li><strong>Errors</strong>: where something went wrong in the app and a short
   error code (never the error text, which can contain file names).</li>
-<li><strong>Technical context</strong>: the app version and build, the iOS
-  version, the iPhone model, the time, and two random IDs the app makes
+<li><strong>Crashes and freezes</strong>: if the app crashes or freezes,
+  iOS gives the app a report on its next launch, and the app sends a short
+  summary of it: the kind of crash and where in the app's own code it
+  happened. Never an error message, a photo, a date or what was on the
+  screen.</li>
+<li><strong>Technical context</strong>: the app version and build, whether
+  it is an App Store or a test build, the iOS version, the iPhone model, the time, and two random IDs the app makes
   itself: one for this install of the app and one for each time you open
   it.</li>
 </ul>
@@ -176,7 +182,7 @@ rights), and complain to your data protection authority.</p>
 <li><strong>No iCloud Photos as the source of truth.</strong> The app reads its own files, not your library.</li>
 <li><strong>No Files app sharing.</strong> The album folder is not exposed to the Files app or to other apps.</li>
 <li><strong>No dates, names or photos in app events.</strong> Only week numbers, counts and which button or screen.</li>
-<li><strong>No advertising, no tracking, no advertising ID, no data brokers.</strong></li>
+<li><strong>No advertising, no tracking, no advertising ID, no data brokers.</strong> No third-party analytics or crash-reporting service: crash and freeze reports come from iOS itself and go only into our own app events.</li>
 <li><strong>No health data.</strong> The app does not read or write Apple Health.</li>
 </ul>
 

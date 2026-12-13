@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.apestudio.offroaddashboard",
+      "sha256_cert_fingerprints": [
+        "DE:CE:C6:E2:3C:B7:9B:C0:72:51:CB:0A:F4:72:2A:B3:F5:2E:29:EF:0C:C5:12:47:7F:39:A3:55:89:34:CA:83",
+        "15:E5:4A:BF:67:68:99:F6:57:9A:8F:A2:4D:70:3B:DD:5B:3B:F6:47:44:42:5A:40:62:50:AD:56:E2:10:79:B5"
+      ]
+    }
+  }
+]

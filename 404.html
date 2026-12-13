@@ -46,5 +46,18 @@
     <p>That page moved or never existed. The apps are still where you left them.</p>
     <a class="btn" href="/">Back to APE Studios</a>
   </main>
+  <script>
+  // A shared Offroad Gauges track (offroad-dashboard#567): people without the app land here.
+  (function () {
+    var m = location.pathname.match(/^\/offroad-gauges\/plan\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i);
+    if (!m) return;
+    document.title = "A track in Offroad Gauges";
+    document.querySelector("main").innerHTML =
+      '<h1>A track to drive.</h1>' +
+      '<p>Someone shared this track with you. Open it in Offroad Gauges to see the route, the climbs and start navigation.</p>' +
+      '<a class="btn" href="offroadgauges://plan/' + m[1].toLowerCase() + '">Open in the app</a>' +
+      '<p style="margin-top:20px"><a href="https://apps.apple.com/app/id6822019733">Get Offroad Gauges on the App Store</a></p>';
+  })();
+  </script>
 </body>
 </html>

@@ -15,11 +15,11 @@
   filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .45));
 }
 .sd-btn img { display: block; width: auto; }
-.sd-apple img { height: 54px; }
+.sd-apple img { height: 66px; }
 /* Google's badge file has about 10% empty margin around it */
-.sd-play img { height: 72px; margin: -9px -9px; }
+.sd-play img { height: 88px; margin: -11px -11px; }
 .sd-btn:active { transform: scale(.97); }
 .sd-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 10px; }
-body.sd-pad { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+body.sd-pad { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { .sd { transition: none; } }
 @media (min-width: 820px) { .sd { display: none; } }

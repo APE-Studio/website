@@ -1,5 +1,5 @@
 /* Sticky download button (one file for every app page).
-   Built by sticky-download.1.js; shown on phones only. */
+   Built by sticky-download.1.js; shows the official App Store / Google Play badge, phones only. */
 .sd {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
   display: flex; justify-content: center;
@@ -10,18 +10,16 @@
 }
 .sd.sd-on { transform: none; opacity: 1; visibility: visible; transition-delay: 0s; }
 .sd-btn {
-  pointer-events: auto;
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  width: 100%; max-width: 420px; min-height: 52px; padding: 0 22px;
-  border-radius: 999px; background: #111; color: #fff;
-  font: 700 1.0625rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  text-decoration: none; text-align: center;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .22);
+  pointer-events: auto; display: block; line-height: 0;
   -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .45));
 }
-.sd-btn:active { transform: scale(.98); }
-.sd-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.sd-btn svg { width: 20px; height: 20px; flex: none; }
-body.sd-pad { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.sd-btn img { display: block; width: auto; }
+.sd-apple img { height: 54px; }
+/* Google's badge file has about 10% empty margin around it */
+.sd-play img { height: 72px; margin: -9px -9px; }
+.sd-btn:active { transform: scale(.97); }
+.sd-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 10px; }
+body.sd-pad { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { .sd { transition: none; } }
 @media (min-width: 820px) { .sd { display: none; } }

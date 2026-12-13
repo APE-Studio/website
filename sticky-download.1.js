@@ -14,38 +14,34 @@
   var isAndroid = /Android/i.test(ua);
   var isApple = /iPhone|iPad|iPod/i.test(ua) ||
     (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1); // iPadOS asks for the desktop site
-  var url, label, icon;
+  // Official store badges, same ones the page headers use.
+  var url, label, badge, cls;
   if (isAndroid) {
     url = me.getAttribute("data-android");
     label = "Get it on Google Play";
-    icon = "M5 3.2v17.6c0 .5.55.8.97.55l14.2-8.8a.65.65 0 0 0 0-1.1L5.97 2.65A.64.64 0 0 0 5 3.2z";
+    badge = "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png";
+    cls = "sd-play";
   } else if (isApple) {
     url = me.getAttribute("data-ios");
     label = "Download on the App Store";
-    icon = "M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M5 19h14";
+    badge = "https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83";
+    cls = "sd-apple";
   }
   if (!url) return;
 
   function build() {
-    var NS = "http://www.w3.org/2000/svg";
     var wrap = document.createElement("div");
     wrap.className = "sd";
     var a = document.createElement("a");
-    a.className = "sd-btn";
+    a.className = "sd-btn " + cls;
     a.href = url;
     a.rel = "noopener";
-    var svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("aria-hidden", "true");
-    var p = document.createElementNS(NS, "path");
-    p.setAttribute("d", icon);
-    if (isAndroid) { p.setAttribute("fill", "currentColor"); }
-    else { p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor");
-           p.setAttribute("stroke-width", "2.2"); p.setAttribute("stroke-linecap", "round");
-           p.setAttribute("stroke-linejoin", "round"); }
-    svg.appendChild(p);
-    a.appendChild(svg);
-    a.appendChild(document.createTextNode(label));
+    a.setAttribute("aria-label", label);
+    var img = document.createElement("img");
+    img.src = badge;
+    img.alt = label;
+    img.decoding = "async";
+    a.appendChild(img);
     wrap.appendChild(a);
     document.body.appendChild(wrap);
     document.body.classList.add("sd-pad");

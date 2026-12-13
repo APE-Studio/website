@@ -36,7 +36,7 @@
   <p>Smart Ass — APE Studios</p>
 </div></header>
 <main>
-<p><strong>Effective date:</strong> 23 November 2026<br>
+<p><strong>Effective date:</strong> 14 December 2026<br>
 <strong>Developer:</strong> APE Studios<br>
 <strong>Contact:</strong> <a href="mailto:support@apestudios.app">support@apestudios.app</a><br>
 <strong>Published at:</strong> https://apestudios.app/smart-ass/privacy/</p>
@@ -45,7 +45,8 @@ each decade from Apple Music, and a host tells you each song's story (Info) or
 quizzes you on it (Game). This policy describes what the app does with your
 data.</p>
 <p>The short version: <strong>the app records how it is used (which screens
-you open, which songs play, how a game went, and errors) under a random ID
+you open, which songs play, how a game went, errors, and when the app crashes
+or freezes) under a random ID
 that is not linked to you</strong>, so we can fix problems and improve the app.
 Those records never include your name, your email, your Apple ID or your
 nickname. Signing in is optional. If you sign in with Apple, we store
@@ -63,12 +64,20 @@ wait on the phone and are sent later. Each record holds:</p>
 <li><strong>What happened</strong>: for example "opened the Game", "song started",
   "skipped to the next song", "muted the host", "answered round 3, correct,
   in 4 seconds", "game finished with 1,850 points", the decades you picked,
-  and whether a song played in full or as a 30-second preview and why.</li>
-<li><strong>Errors</strong>: where something went wrong in the app and the error
-  message (for example a song that failed to load or a download that did not
-  finish).</li>
+  and whether a song played in full or as a 30-second preview and why. On
+  the subscription screen: that it was opened and from where, which plan you
+  chose, and whether a purchase or restore went through, was cancelled or
+  failed (with a short error code), never payment details.</li>
+<li><strong>Errors</strong>: where something went wrong in the app and a short
+  kind of error (for example a song that failed to load or a download that did
+  not finish). From version 1.0.2, never the error message itself.</li>
+<li><strong>Crashes and freezes</strong>: if the app crashes or freezes,
+  iOS gives the app a report on its next launch, and the app sends a short
+  summary of it: the kind of crash and where in the app's own code it
+  happened. Never an error message or what was on the screen.</li>
 <li><strong>Technical context</strong>: the app version and build, the iOS
-  version, the iPhone model, the time, whether your Apple Music account can
+  version, the iPhone model, whether it is an App Store or a test build, the
+  time, whether your Apple Music account can
   play full songs, and two random IDs the app makes itself: one for this
   install of the app and one for each time you open it.</li>
 </ul>
@@ -158,7 +167,9 @@ to load the Pro offer and check whether Pro is active.</p>
 <h2>What we deliberately do not collect</h2>
 <ul>
 <li><strong>No tracking.</strong> No advertising ID, no ads, no tracking across
-  other companies' apps or websites.</li>
+  other companies' apps or websites, and no third-party analytics or
+  crash-reporting service: crash and freeze reports come from iOS itself and
+  go only into our own app events.</li>
 <li><strong>No location, microphone, camera, contacts or photos.</strong> The host
   talks; the app does not listen.</li>
 <li><strong>No email address, and no payment card.</strong> Your

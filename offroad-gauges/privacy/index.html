@@ -51,7 +51,8 @@ either version does with your data. Where the two differ — which company
 signs you in, sells the upgrade, or draws the map — it says so.</p>
 
 <p>The short version: <strong>if you do not sign in, your location and your recorded
-trips stay on your device.</strong> If you do sign in, your recorded trips —
+trips stay on your device</strong>, except a start point rounded to about 1 km
+when you ask the day planner to plan a day. If you do sign in, your recorded trips —
 including their routes — are backed up to our database so they come back on a
 new phone. <strong>The routes you plan stay on your phone too</strong>, unless you
 choose to make one public — then that plan, and only that plan, is shown to
@@ -158,6 +159,30 @@ list; they are not told.</p>
 hidden-driver list along with everything else.</p>
 <p>What may be published, and how reports and removal work, is in the
 <a href="../terms/#public-plans">Terms of Service</a>.</p>
+
+<h2 id="day-planner">Day planner (only when you use it)</h2>
+<p>The day planner builds a day out of the routes in Explore. When you tap
+<strong>Plan my day</strong>, the app sends our server:</p>
+<ul>
+<li><strong>A start point rounded to about 1 km</strong> (two decimal places): where you are if you chose Near me, or the area you picked. Never your exact position, your recorded trips or your saved plans.</li>
+<li><strong>Your answers</strong>: the day, the time you leave, how long, how hard, the kind of vehicle, who is coming and what you want to see.</li>
+<li><strong>Your note, if you type one</strong> (up to 200 characters).</li>
+</ul>
+<p>Our server uses these to pick the routes and stops for the day and sends the
+day back. It does not keep the start point, the answers or the note. It does
+keep a count of the days each account has planned, so that the free plan and
+Pro's monthly allowance can be counted.</p>
+<p><strong>The note is read by Claude, made by Anthropic.</strong> If you type a note, our
+server sends that note, and nothing else, to Anthropic (anthropic.com), which
+reads it to find the kinds of stops you ask for or want to avoid. Anthropic
+does not receive your location, your other answers, your identifier or your
+account. Its commercial terms do not allow it to train its models on what we
+send, and it deletes the note within 30 days, unless it must keep it longer
+to enforce its usage policy or by law. Anthropic's privacy policy:
+<a href="https://www.anthropic.com/legal/privacy">https://www.anthropic.com/legal/privacy</a>. The app says this under the
+note field. If you leave the note empty, nothing goes to Anthropic. Please do
+not put anything in it you would not want read.</p>
+<p><strong>A day you save</strong> stays on your phone, as plans do.</p>
 
 <h2>Your account (only if you sign in)</h2>
 <p>Signing in is optional and the app works fully without it. If you choose
@@ -266,6 +291,7 @@ iPhone it is Apple, under Apple's (<a href="https://www.apple.com/legal/privacy/
 The roles are the same on both:</p>
 <ul>
 <li><strong>The map</strong> — Google Maps on Android, Apple Maps on iPhone — draws the Map tab, the map behind trip cards, and the map on a shared trip image. Drawing a map means asking that service for it, so the area being viewed is sent to Google or Apple. On the Map tab that area is centred on you, so this amounts to your approximate position; behind a trip card it is the area that trip covered. This is the map service receiving it in order to draw, not us collecting it — we get nothing back.</li>
+<li><strong>Anthropic</strong> — reads the note you type in the day planner, if you type one, and nothing else, as described under <a href="#day-planner">Day planner</a>.</li>
 <li><strong>Place search</strong> (iPhone) — when you search for a place in the route planner, the text you type and the area of the map you are looking at are sent to Apple, which returns matching places. Apple receives it under Apple's privacy policy; we receive none of it.</li>
 <li><strong>The store</strong> — Google Play Billing on Android, the App Store on iPhone — processes Pro subscriptions and the one-time purchase, and tells our server about the purchase as described under <strong>What we collect</strong>. Payment details are handled entirely by the store; the app never sees or stores payment information.</li>
 <li><strong>The rating prompt</strong> — on Android it opens the app's Play Store listing; on iPhone it is Apple's own rating sheet, which Apple shows or withholds.</li>
@@ -276,7 +302,7 @@ and the map service only as the viewport of a map you look at.</p>
 <p>Our own database is hosted by <strong>Supabase</strong> (supabase.com), which stores the
 install record, the anonymous usage events, your account and — if you are
 signed in — your backed-up trips, your public plans, and the reports and
-hidden drivers you file, on our behalf and does not use any of it
+hidden drivers you file, and the count of days you have planned, on our behalf and does not use any of it
 for its own purposes.</p>
 <p><strong>RevenueCat</strong> (revenuecat.com) checks and records your Pro
 purchase on our behalf, as described under <strong>What we collect</strong>, and does not
@@ -290,11 +316,11 @@ no copy reaches us.</p>
 
 <h2>Permissions</h2>
 <ul>
-<li><strong>Location (precise, while using the app)</strong> — the gauges and trip recording, as described above. As a guest your position is never transmitted to us (Explore sends only a country code, see <a href="#public-plans">Plans you make public</a>); it reaches the map service only as the viewport of a map you are looking at. If you sign in, the routes of the trips you record are uploaded to us as described under <strong>Trip backup</strong>, and a plan you make public is uploaded as described under <strong>Plans you make public</strong>.</li>
+<li><strong>Location (precise, while using the app)</strong> — the gauges and trip recording, as described above. As a guest your exact position is never transmitted to us (Explore sends only a country code, see <a href="#public-plans">Plans you make public</a>, and the day planner a start point rounded to about 1 km, see <a href="#day-planner">Day planner</a>); it reaches the map service only as the viewport of a map you are looking at. If you sign in, the routes of the trips you record are uploaded to us as described under <strong>Trip backup</strong>, and a plan you make public is uploaded as described under <strong>Plans you make public</strong>.</li>
 <li><strong>Recording with the screen off</strong> — a recording you started keeps running while the screen is locked, so the route is not cut short mid-drive. On Android this is a foreground service with its ongoing notification; on iPhone it is the location background mode, and iPhone shows its own indicator while it runs. Neither version asks for "always" location access, and neither records when you have not started a trip.</li>
 <li><strong>Motion sensors</strong> (iPhone asks; Android does not) — pitch and roll. Readings never leave the phone.</li>
 <li><strong>Notifications</strong> (Android) — shows the ongoing notification while a trip is recording. Declining it only hides that notification.</li>
-<li><strong>Internet</strong> — required by the map, store, sign-in, RevenueCat and Supabase services listed above.</li>
+<li><strong>Internet</strong> — required by the map, store, sign-in, RevenueCat, Supabase and Anthropic services listed above.</li>
 </ul>
 
 <h2>Children</h2>
@@ -332,7 +358,8 @@ you are seen in another country or delete your account, and counts for 30
 days after it was last seen. Usage events are attached to the
 install record and are deleted with it. A public plan is kept while it is
 public and deleted when you unpublish it or delete your account. Reports are
-kept while the plan they are about exists.</p>
+kept while the plan they are about exists. The count of planned days is kept
+against your identifier and deleted with it.</p>
 
 <h2>Changes</h2>
 <p>Material changes to this policy will be posted here with an updated

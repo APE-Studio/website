@@ -93,6 +93,14 @@ day/night theme.</p>
 routes, are written to the app's own private storage. As a guest there is no
 copy anywhere else, and we cannot see them. Signing in changes this — see
 <strong>Trip backup</strong> below.</p>
+<p><strong>Photos from a trip.</strong> On iPhone, if you allow access to your photo
+library, a trip's page shows the photos you took between the trip's start and
+end. They are read on the phone and stay in your library; the app keeps no
+copy. On Android you add a trip's photos yourself through the system photo
+picker, and the app keeps a copy of the ones you pick in its own private
+storage. Either way photos are never uploaded, never included in trip backup,
+and never shared unless you share them yourself. Deleting a trip deletes the
+copies on Android; your gallery is never touched.</p>
 <p><strong>Your settings never leave the phone</strong>, including the approximate last
 position the sunset calculation needs.</p>
 <p><strong>Uninstalling the app deletes all of it</strong> — unless you have signed in, in
@@ -281,7 +289,7 @@ and an error code, never the error's text.</p>
 <li><strong>Your location, in analytics.</strong> No coordinates, no routes and no trip names ever go into our analytics events, into advertising, or to any data broker. Routes reach our database only two ways, both for signed-in accounts only: the trip backup described above, handed back only to you, and a plan you choose to make public, shown to other drivers. A further exception is unavoidable and is not us: to <em>draw</em> a map, the map service — Google Maps on Android, Apple Maps on iPhone — must be asked for the map of the area you are looking at, and on the Map tab that area is where you are. See <strong>Third parties</strong> below. Turning to a different tab stops it; nothing about the gauges or trip recording needs it.</li>
 <li><strong>Your identity, unless you sign in.</strong> As a guest we hold no account, no email address and no name for you, and we never ask for one. If you do sign in, we hold what your provider hands us — see <strong>Your account</strong> above — and, if you make a plan public, the display name it is published under. Your phone number and your contacts we never collect either way, and on iPhone we do not ask for your name.</li>
 <li><strong>Your advertising ID</strong>, and no advertising or tracking networks. Offroad Gauges shows no ads and does not sell or share data with data brokers.</li>
-<li><strong>Your photos, files, microphone, or camera.</strong></li>
+<li><strong>Your photos, files, microphone, or camera.</strong> Trip photos are shown on the phone only (see <strong>What stays on your device</strong>); none is ever sent to us.</li>
 </ul>
 
 <h2>Third parties</h2>
@@ -319,6 +327,7 @@ no copy reaches us.</p>
 <li><strong>Location (precise, while using the app)</strong> — the gauges and trip recording, as described above. As a guest your exact position is never transmitted to us (Explore sends only a country code, see <a href="#public-plans">Plans you make public</a>, and the day planner a start point rounded to about 1 km, see <a href="#day-planner">Day planner</a>); it reaches the map service only as the viewport of a map you are looking at. If you sign in, the routes of the trips you record are uploaded to us as described under <strong>Trip backup</strong>, and a plan you make public is uploaded as described under <strong>Plans you make public</strong>.</li>
 <li><strong>Recording with the screen off</strong> — a recording you started keeps running while the screen is locked, so the route is not cut short mid-drive. On Android this is a foreground service with its ongoing notification; on iPhone it is the location background mode, and iPhone shows its own indicator while it runs. Neither version asks for "always" location access, and neither records when you have not started a trip.</li>
 <li><strong>Motion sensors</strong> (iPhone asks; Android does not) — pitch and roll. Readings never leave the phone.</li>
+<li><strong>Photos</strong> (iPhone asks, only when you tap Show on a trip's page) — to find the photos you took during that trip. Declining it changes nothing else, and you can turn it on later in Settings. Android asks for no photo permission: the system photo picker shares only the photos you pick.</li>
 <li><strong>Notifications</strong> (Android) — shows the ongoing notification while a trip is recording. Declining it only hides that notification.</li>
 <li><strong>Internet</strong> — required by the map, store, sign-in, RevenueCat, Supabase and Anthropic services listed above.</li>
 </ul>

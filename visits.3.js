@@ -15,7 +15,16 @@
                "/offroad-gauges/blog/easy-4x4-trails-moab/",
                "/offroad-gauges/blog/colorado-4x4-passes-open/",
                "/offroad-gauges/blog/how-to-read-mvum/",
-               "/offroad-gauges/blog/offroad-maps-no-signal/"];
+               "/offroad-gauges/blog/offroad-maps-no-signal/",
+               "/offroad-gauges/trails/utah/",
+               "/offroad-gauges/trails/utah/chicken-corners/",
+               "/offroad-gauges/trails/utah/fins-and-things/",
+               "/offroad-gauges/trails/utah/gemini-bridges/",
+               "/offroad-gauges/trails/utah/hells-revenge/",
+               "/offroad-gauges/trails/utah/metal-masher/",
+               "/offroad-gauges/trails/utah/poison-spider-mesa/",
+               "/offroad-gauges/trails/utah/shafer-trail/",
+               "/offroad-gauges/trails/utah/white-rim-road/"];
   var SITE = /^(www\.)?apestudios\.app$/;
 
   if (!SITE.test(location.hostname)) return;

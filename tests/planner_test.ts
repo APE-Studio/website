@@ -98,3 +98,9 @@ Deno.test("a QR code has its three corners and grows with the text", async () =>
   if (!ring(0, 0) || !ring(m.length - 7, 0) || !ring(0, m.length - 7)) throw new Error("corners");
   if (qr("a".repeat(3000)) !== null || qr("a".repeat(2000))!.length <= m.length) throw new Error("size");
 });
+
+Deno.test("the app link carries the line as an encoded polyline", async () => {
+  const { routeLink } = await import("../offroad-gauges/planner/route.1.js");
+  const u = routeLink("A & b", [[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]); // Google's own example
+  if (u !== "offroadgauges://route?n=A%20%26%20b&l=" + encodeURIComponent("_p~iF~ps|U_ulLnnqC_mqNvxq`@")) throw new Error(u);
+});

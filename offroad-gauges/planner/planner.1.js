@@ -2,7 +2,7 @@
  * pmtiles.1.js. The plan lives in the address after #, which browsers never
  * send to a server; nothing is stored. */
 import { PMTiles } from "./pmtiles.1.js";
-import { decode, gpx, inService, limitsFrom, metres, Roads } from "./route.1.js";
+import { decode, gpx, inService, limitsFrom, metres, Roads, routeLink } from "./route.1.js";
 import { numbers } from "./numbers.1.js";
 import { qr } from "./qr.1.js";
 
@@ -616,10 +616,19 @@ const routeName = () => `Route ${new Date().toLocaleDateString("en-GB", { day: "
 const after = (t) => { $("after").textContent = t; $("after").hidden = !t; };
 const download = (say) => { const name = routeName(); save(name, gpx(name, whole().line)); after(say); };
 $("gpx").onclick = () => download("Saved. Open the file with Offroad Gauges on your phone.");
-$("gpx").hidden = tap === "Tap"; // the main button does the same there
-$("send").textContent = tap === "Tap" ? "Save for Offroad Gauges" : "Send to my phone";
-$("send").onclick = () => tap === "Tap" ? download(openIt)
-  : showCode(location.href, "On your phone, tap “Save for Offroad Gauges” under the map.");
+/** iPhone, one tap: the app version that reads offroadgauges://route (offroad-dashboard#635).
+ * Turn it on once that version is live: an older app opens and shows nothing. `?app` tries it. */
+const APP_OPENS_ROUTES = false;
+const phone = tap === "Tap", oneTap = phone && !/Android/i.test(navigator.userAgent) && (APP_OPENS_ROUTES || new URLSearchParams(location.search).has("app"));
+$("gpx").hidden = phone && !oneTap; // the main button does the same there
+$("send").textContent = oneTap ? "Open in Offroad Gauges" : phone ? "Save for Offroad Gauges" : "Send to my phone";
+$("send").onclick = () => {
+  if (!phone) return showCode(location.href, "On your phone, tap the green button under the map.");
+  const l = whole().line;
+  if (!oneTap || l.length > 10000) return download(openIt);
+  after(""); location.href = routeLink(routeName(), l);
+  setTimeout(() => { if (!document.hidden) after("Did the app not open? Install Offroad Gauges, or use Download GPX."); }, 4000);
+};
 $("trail-send").onclick = () => showCode(`https://apestudios.app/offroad-gauges/plan/${picked.id}`, "The trail opens in Offroad Gauges.");
 $("phone-close").onclick = () => $("phone").close();
 main();

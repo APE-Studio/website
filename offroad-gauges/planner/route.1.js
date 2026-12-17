@@ -324,3 +324,11 @@ export function limitsFrom(json) {
     zones: new Shapes(json.zones),
   };
 }
+
+/** The link that opens a line in the iPhone app: an encoded polyline, 5 decimals. */
+export function routeLink(name, line) {
+  let l = "", y = 0, x = 0;
+  const put = (v) => { v = v < 0 ? ~(v << 1) : v << 1; while (v >= 32) { l += String.fromCharCode((32 | (v & 31)) + 63); v >>= 5; } l += String.fromCharCode(v + 63); };
+  for (const [lat, lon] of line) { const a = Math.round(lat * 1e5), b = Math.round(lon * 1e5); put(a - y); put(b - x); y = a; x = b; }
+  return `offroadgauges://route?n=${encodeURIComponent(name)}&l=${encodeURIComponent(l)}`;
+}

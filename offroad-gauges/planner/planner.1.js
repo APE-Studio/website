@@ -273,16 +273,11 @@ function search() {
 
 // ---- to the phone
 
-/** On a phone: hand the GPX to the share menu, where the app is listed. */
-async function shareGpx(name, text) {
-  const f = new File([text], `${name}.gpx`, { type: "application/gpx+xml" });
-  if (navigator.canShare?.({ files: [f] })) {
-    try { await navigator.share({ files: [f] }); return ""; }
-    catch (e) { if (e.name === "AbortError") return ""; }
-  }
-  save(name, text);
-  return "Saved to your downloads. Open the file and choose Offroad Gauges.";
-}
+/** What to do with the saved file. The phone's share menu is no use here: Safari
+ * hides apps that open files, and the Android app takes opened files only. */
+const openIt = /Android/i.test(navigator.userAgent)
+  ? "Saved. Open the file from your downloads and choose Offroad Gauges."
+  : "Saved. Open the Files app, tap the route, then Share, then Offroad Gauges.";
 /** On a computer: a code the phone's camera reads. The link is never sent anywhere. */
 function showCode(link, next) {
   const m = qr(link), c = $("code"), g = c.getContext("2d");
@@ -302,7 +297,7 @@ function showCode(link, next) {
 
 function save(name, text) {
   const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type: "application/gpx+xml" }));
-  a.href = u; a.download = `${name.replace(/[^\p{L}\p{N} ._-]+/gu, " ").trim() || "route"}.gpx`;
+  a.href = u; a.download = `${name.replace(/[^\p{L}\p{N} ._-]+/gu, " ").replace(/\s+/g, " ").trim() || "route"}.gpx`;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 10000);
 }
@@ -617,12 +612,12 @@ $("flip").onclick = reverse;
 $("clear").onclick = () => { change(() => []).then(() => { toast("Route cleared."); }); };
 const routeName = () => `Route ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })}, ${dist(whole().m)}`;
 const after = (t) => { $("after").textContent = t; $("after").hidden = !t; };
-$("gpx").onclick = () => { const name = routeName(); save(name, gpx(name, whole().line)); after("Saved. Open the file with Offroad Gauges on your phone."); };
-$("send").textContent = tap === "Tap" ? "Open in Offroad Gauges" : "Send to my phone";
-$("send").onclick = async () => {
-  if (tap === "Click") { showCode(location.href, "On your phone, tap “Open in Offroad Gauges” under the map."); return; }
-  const name = routeName(); after(await shareGpx(name, gpx(name, whole().line)));
-};
+const download = (say) => { const name = routeName(); save(name, gpx(name, whole().line)); after(say); };
+$("gpx").onclick = () => download("Saved. Open the file with Offroad Gauges on your phone.");
+$("gpx").hidden = tap === "Tap"; // the main button does the same there
+$("send").textContent = tap === "Tap" ? "Save for Offroad Gauges" : "Send to my phone";
+$("send").onclick = () => tap === "Tap" ? download(openIt)
+  : showCode(location.href, "On your phone, tap “Save for Offroad Gauges” under the map.");
 $("trail-send").onclick = () => showCode(`https://apestudios.app/offroad-gauges/plan/${picked.id}`, "The trail opens in Offroad Gauges.");
 $("phone-close").onclick = () => $("phone").close();
 main();

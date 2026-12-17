@@ -90,3 +90,11 @@ Deno.test("a whole-file answer is dropped unread", async () => {
     ok(threw);
   } finally { globalThis.fetch = real; }
 });
+
+Deno.test("a QR code has its three corners and grows with the text", async () => {
+  const { qr } = await import("../offroad-gauges/planner/qr.1.js");
+  const m = qr("https://apestudios.app/offroad-gauges/planner/")!;
+  const ring = (x: number, y: number) => m[y][x] && m[y + 6][x + 6] && !m[y + 1][x + 1] && m[y + 3][x + 3];
+  if (!ring(0, 0) || !ring(m.length - 7, 0) || !ring(0, m.length - 7)) throw new Error("corners");
+  if (qr("a".repeat(3000)) !== null || qr("a".repeat(2000))!.length <= m.length) throw new Error("size");
+});

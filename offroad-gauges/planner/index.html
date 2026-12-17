@@ -31,6 +31,11 @@
 </header>
 <main>
   <div id="map" role="region" aria-label="Map"></div>
+  <form id="search" role="search" aria-label="Search the map">
+    <input id="find" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search a place or trail" aria-label="Search a place or trail">
+    <ul id="found" hidden></ul>
+  </form>
+  <div id="layers" role="group" aria-label="Map layer"><button type="button" id="layer-map" aria-pressed="true">Map</button><button type="button" id="layer-sat" aria-pressed="false">Satellite</button></div>
   <a id="osm" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
   <p id="closer" hidden>Zoom in to see dirt roads</p>
   <p id="toast" role="status" aria-live="polite" hidden></p>
@@ -41,9 +46,12 @@
         <p id="how">Click the map where you want to start, then where you want to go. The route follows dirt roads between your clicks.</p>
         <p id="where"></p>
         <button class="second" id="back" type="button" hidden>Undo clear</button>
-        <label for="find">Find one of our trails</label>
-        <input id="find" type="search" autocomplete="off" placeholder="Trail or state">
-        <ul id="found"></ul>
+      </div>
+      <div id="place" hidden>
+        <button class="text" id="place-close" type="button">‹ Back</button>
+        <h2 id="place-name"></h2>
+        <p id="place-where"></p>
+        <button class="second" id="place-add" type="button">Start here</button>
       </div>
       <div id="trail" hidden>
         <button class="text" id="trail-close" type="button">‹ Back</button>
@@ -53,19 +61,30 @@
         <button class="second" id="trail-add" type="button">Add to my route</button>
         <button class="second" id="trail-gpx" type="button">Download GPX</button>
         <a class="second" id="trail-app">Open in the app</a>
+        <button class="second" id="trail-send" type="button">Send to my phone</button>
       </div>
       <div id="route" hidden>
         <h2>Your route</h2>
-        <dl><div><dt>Distance</dt><dd id="r-km"></dd></div><div><dt>On dirt</dt><dd id="r-dirt"></dd></div><div><dt>Driving</dt><dd id="r-time"></dd></div></dl>
+        <dl><div><dt>Distance</dt><dd id="r-km"></dd></div><div><dt>Driving</dt><dd id="r-time"></dd></div></dl>
+        <p id="r-mix" hidden><span class="key dirt" id="r-dirt"></span><span class="key road" id="r-road"> <span id="r-roads"></span></span></p>
         <p class="warn" id="r-zone" hidden></p>
         <p class="warn" id="r-closed" hidden></p>
         <div class="row"><button class="second" id="undo" type="button">Undo</button><button class="second" id="flip" type="button">Reverse</button><button class="second" id="clear" type="button">Clear</button></div>
         <p id="r-hint"></p>
+        <button class="second" id="gpx" type="button">Download GPX</button>
         <details><summary id="stops-title">Points</summary><ol id="stops"></ol></details>
       </div>
     </div>
-    <div id="cta" hidden><p class="small">Roads from OpenStreetMap may be wrong or closed. This is not permission to drive.</p><button class="main" id="gpx" type="button">Download GPX</button><p id="after" hidden>Saved. Send the file to your phone and open it with Offroad Gauges.</p></div>
+    <div id="cta" hidden><p class="small">Roads from OpenStreetMap may be wrong or closed. This is not permission to drive.</p><button class="main" id="send" type="button">Send to my phone</button><p id="after" role="status" hidden></p></div>
   </section>
+  <dialog id="phone" aria-labelledby="phone-title">
+    <h2 id="phone-title">Send to your phone</h2>
+    <p>Point your phone’s camera at this code and tap the link.</p>
+    <canvas id="code" role="img" aria-label="QR code with the link"></canvas>
+    <p id="phone-next"></p>
+    <button class="second" id="phone-copy" type="button">Copy the link instead</button>
+    <button class="main" id="phone-close" type="button">Done</button>
+  </dialog>
 </main>
 <noscript><p class="noscript">The planner needs JavaScript to draw the map.</p></noscript>
 </body>

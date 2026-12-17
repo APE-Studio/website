@@ -269,12 +269,15 @@ function piece(e, a, b) {
 }
 
 function summary(steps, s, t) {
-  const r = { line: [], m: 0, dirtM: 0, closedM: 0, zoneM: 0, minutes: 0, from: s.p, to: t.p };
+  const r = { line: [], parts: [], m: 0, dirtM: 0, closedM: 0, zoneM: 0, minutes: 0, from: s.p, to: t.p };
   for (const { e, a, b } of steps) {
     const len = Math.abs(b - a);
     if (len < 0.01 && steps.length > 1) continue;
     const pts = piece(e, a, b);
     r.line.push(...(r.line.length ? pts.slice(1) : pts));
+    // Runs of road and of dirt, for the two colours.
+    const dirt = e.cls === "t", run = r.parts.at(-1);
+    if (run?.dirt === dirt) run.line.push(...pts.slice(1)); else r.parts.push({ dirt, line: pts });
     r.m += len; r.minutes += len / 1000 / SPEED[e.cls] * 60;
     if (e.cls === "t") r.dirtM += len;
     if (e.closed) r.closedM += len;

@@ -3,6 +3,8 @@
  * send to a server; nothing is stored. */
 import { PMTiles } from "./pmtiles.1.js";
 import { decode, gpx, inService, limitsFrom, metres, Roads } from "./route.1.js";
+import { numbers } from "./numbers.1.js";
+import { qr } from "./qr.1.js";
 
 const FILES = "https://lzyjffhxkwlbhahsqzko.supabase.co/storage/v1/object/public/maps";
 const PLANET = { osm: `${FILES}/planet/osm-2026-10-27.pmtiles`, landcover: `${FILES}/planet/landcover-2026-11-02.pmtiles` };
@@ -58,14 +60,18 @@ async function regionOf(z, x, y) {
   return null;
 }
 
+/** A map tile: the region's own file first, then the planet. */
+async function osmTile(z, x, y, signal) {
+  const r = await regionOf(z, x, y);
+  const data = r ? await file(part(r, "map")).tile(z, x, y, signal).catch((e) => { if (signal?.aborted) throw e; return null; }) : null;
+  return data ?? file(PLANET.osm).tile(z, x, y, signal);
+}
+
 maplibregl.addProtocol("og", async ({ url }, stop) => {
   const [kind, z, x, y] = url.slice(5).split("/").map((v, i) => i ? +v : v);
   let data = null;
-  if (kind === "osm") {
-    const r = await regionOf(z, x, y);
-    if (r) data = await file(part(r, "map")).tile(z, x, y, stop.signal).catch((e) => { if (stop.signal.aborted) throw e; return null; });
-  }
-  if (PLANET[kind]) data ??= await file(PLANET[kind]).tile(z, x, y, stop.signal);
+  if (kind === "osm") data = await osmTile(z, x, y, stop.signal);
+  else if (PLANET[kind]) data = await file(PLANET[kind]).tile(z, x, y, stop.signal);
   else {
     const r = (await regions).find((q) => q.id === kind);
     data = r ? await file(part(r, "terrain")).tile(z, x, y, stop.signal) : null;
@@ -79,7 +85,7 @@ maplibregl.addProtocol("og", async ({ url }, stop) => {
 let items = [];           // {p:[lat,lon]} or {t:trail, rev}
 let past = [];            // earlier `items`, for Undo
 const legs = new Map();   // "from>to" -> result
-let trails = [], lines = {}, roads = null, limits = null, map, pins = [], picked = null;
+let trails = [], lines = {}, roads = null, limits = null, map, pins = [], picked = null, place = null, placePin = null;
 
 const line = (i) => i.rev ? i.t.line.toReversed() : i.t.line;
 const first = (i) => i.p ?? line(i)[0], last = (i) => i.p ?? line(i).at(-1);
@@ -159,15 +165,15 @@ function addTrail(t) {
 
 function whole() {
   const sum = { line: [], m: 0, dirtM: 0, closedM: 0, zoneM: 0, minutes: 0, parts: [] };
-  const put = (l, kind, i) => { sum.line.push(...l); sum.parts.push({ l, kind, i }); };
+  const put = (l, kind, i, dirt) => { sum.line.push(...l); sum.parts.push({ l, kind, i, dirt: +dirt }); };
   items.forEach((it, i) => {
     if (i) {
       const r = legs.get(legKey(items[i - 1], it));
-      put(r.line, "leg", i);
+      for (const p of r.parts ?? [{ dirt: false, line: r.line }]) put(p.line, "leg", i, p.dirt);
       for (const k of ["m", "dirtM", "closedM", "zoneM", "minutes"]) sum[k] += r[k];
     }
     if (it.t) {
-      put(line(it), "trail", i);
+      put(line(it), "trail", i, true);
       sum.m += it.t.m; sum.dirtM += it.t.m; sum.minutes += it.t.m / 1000 * 3; sum.zoneM += it.t.zoneM;
     }
   });
@@ -197,32 +203,99 @@ const facts = (t) => [t.d && t.d[0].toUpperCase() + t.d.slice(1), dist(t.m), t.a
 
 async function pick(t, fly) {
   try { await withLine(t); } catch { toast("That trail did not load. Try again."); return; }
-  picked = t;
+  picked = t; place = null;
   if (fly) fit(t.line);
   show();
 }
 
 function fit(l) {
+  map.resize(); // the panel may just have changed the map's height
   const b = new maplibregl.LngLatBounds();
   for (const p of l) b.extend([p[1], p[0]]);
   const wide = innerWidth >= 760;
   // Far away, jump: flying there would load map all the way.
   const c = map.getCenter(), near = metres([c.lat, c.lng], l[0]) < 300000;
-  map.fitBounds(b, { padding: { top: 60, bottom: 60, right: 60, left: wide ? 400 : 60 }, maxZoom: 14, animate: near && !matchMedia("(prefers-reduced-motion: reduce)").matches });
+  map.fitBounds(b, { padding: { top: wide ? 70 : 120, bottom: wide ? 70 : 90, right: 80, left: wide ? 400 : 40 }, maxZoom: 14, animate: near && !matchMedia("(prefers-reduced-motion: reduce)").matches });
 }
 
+// Places come from Photon (komoot's free search over OpenStreetMap). Only what
+// is typed and roughly where the map is (to 0.1 degree) go there.
+let turn = 0, searchTimer;
+function rowsFor(list) {
+  const box = $("found");
+  box.replaceChildren(...list.map((r) => {
+    const li = document.createElement("li");
+    if (!r.go) { li.className = "none"; li.textContent = r.name; return li; }
+    const b = document.createElement("button"), n = document.createElement("b"), s = document.createElement("span");
+    b.type = "button"; n.textContent = r.name; s.textContent = r.sub; b.append(n, s); li.append(b);
+    b.onclick = () => { closeSearch(); $("find").value = r.name; $("find").blur(); r.go(); };
+    return li;
+  }));
+  box.hidden = !list.length;
+}
+function closeSearch() { turn++; clearTimeout(searchTimer); $("found").hidden = true; }
+function goTo(p, name, where, box) {
+  picked = null; place = { p, name, where };
+  if (box) fit([[box[1], box[0]], [box[3], box[2]]]);
+  else { const c = map.getCenter(); (metres([c.lat, c.lng], p) < 300000 ? map.easeTo : map.jumpTo).call(map, { center: [p[1], p[0]], zoom: 13 }); }
+  show();
+}
 function search() {
-  const q = $("find").value.trim().toLowerCase(), box = $("found");
-  box.replaceChildren();
-  if (!q) return;
-  const words = q.split(/\s+/);
-  const hit = trails.filter((t) => words.every((w) => `${t.name} ${t.area ?? ""}`.toLowerCase().includes(w))).slice(0, 8);
-  for (const t of hit) {
-    const li = document.createElement("li"), b = document.createElement("button"), n = document.createElement("b"), s = document.createElement("span");
-    b.type = "button"; n.textContent = t.name; s.textContent = facts(t); b.append(n, s); li.append(b); box.append(li);
-    b.onclick = () => pick(t, true);
+  const q = $("find").value.trim(), me = ++turn;
+  clearTimeout(searchTimer);
+  if (q.length < 2) { rowsFor([]); return; }
+  const at = /^(-?\d{1,2}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)$/.exec(q);
+  if (at && Math.abs(at[1]) <= 85 && Math.abs(at[2]) <= 180) { rowsFor([{ name: q, sub: "Coordinates", go: () => goTo([+at[1], +at[2]], q, "Coordinates") }]); return; }
+  const words = q.toLowerCase().split(/\s+/);
+  const ours = trails.filter((t) => words.every((w) => `${t.name} ${t.area ?? ""}`.toLowerCase().includes(w))).slice(0, 4)
+    .map((t) => ({ name: t.name, sub: `Our trail · ${facts(t)}`, go: () => { place = null; pick(t, true); } }));
+  rowsFor([...ours, { name: "Looking for places…" }]);
+  searchTimer = setTimeout(async () => {
+    let more;
+    try {
+      const c = map.getCenter();
+      const r = await fetch(`https://photon.komoot.io/api/?${new URLSearchParams({ q, limit: 6, lang: "en", lat: c.lat.toFixed(1), lon: c.lng.toFixed(1), zoom: 6, location_bias_scale: 0.9 })}`, { signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error(r.status);
+      const seen = new Set();
+      more = (await r.json()).features.flatMap((f) => {
+        const p = f.properties, name = p.name ?? [p.street, p.housenumber].filter(Boolean).join(" ");
+        const sub = [...new Set([p.city, p.state, p.country])].filter((x) => x && x !== name).join(", "), k = `${name}|${sub}`;
+        if (!name || seen.has(k)) return [];
+        seen.add(k);
+        const e = p.extent;
+        return [{ name, sub, go: () => goTo([f.geometry.coordinates[1], f.geometry.coordinates[0]], name, sub, e && [e[0], e[3], e[2], e[1]]) }];
+      });
+      if (!more.length && !ours.length) more = [{ name: "Nothing found. Try another spelling." }];
+    } catch { more = [{ name: "Place search did not answer. Try again." }]; }
+    if (me === turn) rowsFor([...ours, ...more]);
+  }, 350);
+}
+
+// ---- to the phone
+
+/** On a phone: hand the GPX to the share menu, where the app is listed. */
+async function shareGpx(name, text) {
+  const f = new File([text], `${name}.gpx`, { type: "application/gpx+xml" });
+  if (navigator.canShare?.({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); return ""; }
+    catch (e) { if (e.name === "AbortError") return ""; }
   }
-  if (!hit.length) { const li = document.createElement("li"); li.className = "none"; li.textContent = "No trail with that name."; box.append(li); }
+  save(name, text);
+  return "Saved to your downloads. Open the file and choose Offroad Gauges.";
+}
+/** On a computer: a code the phone's camera reads. The link is never sent anywhere. */
+function showCode(link, next) {
+  const m = qr(link), c = $("code"), g = c.getContext("2d");
+  c.hidden = !m;
+  if (m) {
+    const n = m.length + 8, s = Math.max(3, Math.floor(528 / n));
+    c.width = c.height = n * s; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#000";
+    m.forEach((row, y) => row.forEach((on, x) => { if (on) g.fillRect((x + 4) * s, (y + 4) * s, s, s); }));
+  }
+  $("phone-next").textContent = next;
+  $("phone-copy").textContent = "Copy the link instead";
+  $("phone-copy").onclick = async () => { try { await navigator.clipboard.writeText(link); $("phone-copy").textContent = "Copied"; } catch { $("phone-copy").textContent = "Copy it from the address bar"; } };
+  $("phone").showModal();
 }
 
 // ---- files
@@ -243,8 +316,14 @@ const set = (id, features) => map.getSource(id)?.setData({ type: "FeatureCollect
 
 function show() {
   const r = whole(), on = items.length > 0;
-  $("trail").hidden = !picked; $("route").hidden = !!picked || !on; $("start").hidden = !!picked || on;
-  $("cta").hidden = !!picked || r.line.length < 2;
+  const card = !!picked || !!place;
+  $("trail").hidden = !picked; $("place").hidden = !place; $("route").hidden = card || !on; $("start").hidden = card || on;
+  $("cta").hidden = card || r.line.length < 2;
+  if (place) {
+    $("place-name").textContent = place.name; $("place-where").textContent = place.where;
+    $("place-add").hidden = !inService(place.p); $("place-add").textContent = on ? "Go here" : "Start here";
+  }
+  placePin?.remove(); placePin = place ? new maplibregl.Marker({ color: "#C97D00" }).setLngLat([place.p[1], place.p[0]]).addTo(map) : null;
   $("after").hidden = true;
   if (picked) {
     $("trail-name").textContent = picked.name;
@@ -252,11 +331,13 @@ function show() {
     $("trail-zone").hidden = !picked.zoneM;
     $("trail-zone").textContent = "Crosses an army firing zone. Entry needs army coordination, weekends too.";
     $("trail-add").hidden = picked.cc !== "IL";
-    $("trail-app").hidden = tap === "Click"; // the app is on the phone, not the computer
+    $("trail-app").hidden = tap === "Click"; $("trail-send").hidden = tap !== "Click"; // the app is on the phone
     $("trail-app").href = `/offroad-gauges/plan/${picked.id}`;
   }
   $("r-km").textContent = dist(r.m);
-  $("r-dirt").textContent = r.m ? `${Math.round(r.dirtM / r.m * 100)}%` : "–";
+  $("r-mix").hidden = !r.m;
+  $("r-dirt").textContent = `Offroad ${dist(r.dirtM)}`;
+  $("r-road").firstChild.data = `Road ${dist(r.m - r.dirtM)}`;
   $("r-time").textContent = r.m ? `about ${time(r.minutes)}` : "–";
   $("r-zone").hidden = !r.zoneM;
   $("r-zone").textContent = "Crosses an army firing zone. Entry needs army coordination, weekends too.";
@@ -273,7 +354,8 @@ function show() {
     li.append(s, b); return li;
   }));
 
-  set("route", r.parts.map((p) => feature({ type: "LineString", coordinates: coords(p.l) }, { i: p.i, kind: p.kind })));
+  set("route", r.parts.map((p) => feature({ type: "LineString", coordinates: coords(p.l) }, { i: p.i, kind: p.kind, dirt: p.dirt })));
+  roadNumbers(r);
   set("picked", picked ? [feature({ type: "LineString", coordinates: coords(picked.line) })] : []);
 
   for (const m of pins) m.remove();
@@ -291,6 +373,22 @@ function show() {
 
   const hash = items.length ? `#r=${items.map((i) => i.p ? i.p.map((v) => v.toFixed(5)).join(",") : `${i.rev ? "-" : "+"}${i.t.id}`).join(";")}` : "";
   if (started && location.hash !== hash) history.replaceState(null, "", location.pathname + location.search + hash);
+}
+
+/** The numbers of the roads a route uses: on the line when zoomed out, and in words. */
+let numbered = "";
+async function roadNumbers(r) {
+  const parts = r.parts.filter((p) => !p.dirt).map((p) => p.l), key = parts.map((l) => `${l[0]}${l.at(-1)}${l.length}`).join();
+  if (key === numbered) return;
+  numbered = key; set("numbers", []); $("r-roads").textContent = "";
+  if (!parts.length) return;
+  try {
+    const all = await numbers(parts, osmTile);
+    if (key !== numbered) return;
+    set("numbers", all.map((n) => feature({ type: "Point", coordinates: [n.at[1], n.at[0]] }, { ref: n.ref, kind: n.kind })));
+    const names = [...new Set(all.map((n) => n.ref))];
+    $("r-roads").textContent = names.length ? ` · ${names.join(", ")}` : "";
+  } catch (e) { console.warn("road numbers", e); numbered = ""; }
 }
 
 /** Pull the line somewhere else: a new point where it is dropped. */
@@ -343,9 +441,11 @@ async function onClick(e) {
   const t = f && trails.find((q) => q.id === f.properties.id);
   if (t) { pick(t); return; }
   if (picked) { picked = null; show(); return; }
+  place = null;
   addPoint([e.lngLat.lat, e.lngLat.lng]);
 }
 
+const ROAD = "#1F5FD0", DIRT = "#D9480F"; // the same two as .key in the CSS
 const rings = (s) => s.outer.map((o) => [coords(o), ...s.holes.map(coords)]);
 function addLayers(all) {
   const none = { type: "geojson", data: { type: "FeatureCollection", features: [] } };
@@ -365,10 +465,37 @@ function addLayers(all) {
   add({ id: "picked-case", type: "line", source: "picked", layout: round, paint: { "line-color": "#fff", "line-width": width(9) } });
   add({ id: "picked-line", type: "line", source: "picked", layout: round, paint: { "line-color": "#C97D00", "line-width": width(5.5) } });
   add({ id: "route-case", type: "line", source: "route", layout: round, paint: { "line-color": "#fff", "line-width": width(9) } });
-  add({ id: "route-line", type: "line", source: "route", layout: round, paint: { "line-color": "#1F5FD0", "line-width": width(5.5) } });
+  add({ id: "route-line", type: "line", source: "route", layout: round, paint: { "line-color": ["case", ["==", ["get", "dirt"], 1], DIRT, ROAD], "line-width": width(5.5) } });
   map.addLayer({ id: "trail-groups", type: "circle", source: "trails", filter: ["has", "point_count"], paint: { "circle-color": "#2E4034", "circle-radius": ["step", ["get", "point_count"], 14, 20, 18, 100, 24], "circle-stroke-color": "#fff", "circle-stroke-width": 2 } });
   map.addLayer({ id: "trail-count", type: "symbol", source: "trails", filter: ["has", "point_count"], layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["noto_sans_bold"], "text-size": 13, "text-allow-overlap": true }, paint: { "text-color": "#fff" } });
   map.addLayer({ id: "trail-dots", type: "circle", source: "trails", filter: ["!", ["has", "point_count"]], paint: { "circle-color": "#C97D00", "circle-radius": 7, "circle-stroke-color": "#fff", "circle-stroke-width": 2 } });
+  // Road numbers, on every road that has one (the style had them on motorways only).
+  const sign = (id, fill, edge) => {
+    const c = document.createElement("canvas"); c.width = 40; c.height = 32;
+    const g = c.getContext("2d"); g.fillStyle = fill; g.strokeStyle = edge; g.lineWidth = 3;
+    g.beginPath(); g.roundRect(2, 2, 36, 28, 7); g.fill(); g.stroke();
+    map.addImage(id, g.getImageData(0, 0, 40, 32), { pixelRatio: 2, stretchX: [[12, 28]], stretchY: [[12, 20]], content: [7, 5, 33, 27] });
+  };
+  sign("road-sign", "#fff", "#22291F"); sign("motorway-sign", "#1B4F9C", "#fff");
+  if (map.getLayer("label-motorway-shield")) map.setLayoutProperty("label-motorway-shield", "visibility", "none");
+  const big = ["==", ["get", "kind"], "motorway"];
+  map.addLayer({ id: "road-numbers", type: "symbol", source: "versatiles-shortbread", "source-layer": "street_labels", minzoom: 9,
+    filter: ["all", ["has", "ref"], ["!=", ["get", "ref"], ""]],
+    layout: { "symbol-placement": "line", "symbol-spacing": 260, "text-rotation-alignment": "viewport", "icon-rotation-alignment": "viewport",
+      "text-field": ["get", "ref"], "text-font": ["noto_sans_bold"], "text-size": 12,
+      "icon-image": ["case", big, "motorway-sign", "road-sign"], "icon-text-fit": "both", "icon-text-fit-padding": [1, 3, 1, 3] },
+    paint: { "text-color": ["case", big, "#fff", "#22291F"] } }, "trail-groups");
+  map.addSource("numbers", none);
+  map.addLayer({ id: "route-numbers", type: "symbol", source: "numbers", maxzoom: 12,
+    layout: { "text-field": ["get", "ref"], "text-font": ["noto_sans_bold"], "text-size": 12, "symbol-sort-key": 0,
+      "icon-image": ["case", big, "motorway-sign", "road-sign"], "icon-text-fit": "both", "icon-text-fit-padding": [1, 3, 1, 3], "icon-padding": 12 },
+    paint: { "text-color": ["case", big, "#fff", "#22291F"] } });
+  // Satellite: VersaTiles everywhere (about 15 m a pixel), the US Geological
+  // Survey's sharper pictures over the US. Under the roads and names.
+  const base = map.getStyle().layers.find((l) => l["source-layer"] === "streets" && l.type === "line")?.id;
+  map.addSource("sat", { type: "raster", tiles: ["https://tiles.versatiles.org/tiles/satellite/{z}/{x}/{y}"], tileSize: 512, maxzoom: 12, attribution: '<a href="https://versatiles.org/sources/">VersaTiles satellite sources</a>' });
+  map.addSource("sat-us", { type: "raster", tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, minzoom: 11, maxzoom: 16, bounds: [-125, 24.4, -66.9, 49.4], attribution: "US imagery: USGS The National Map" });
+  for (const id of ["sat", "sat-us"]) map.addLayer({ id, type: "raster", source: id, ...(id === "sat-us" ? { minzoom: 12 } : {}), layout: { visibility: "none" } }, base);
   const shade = map.getStyle().metadata?.["offroad:hillshade"];
   if (shade) for (const r of all) {
     if (!part(r, "terrain")) continue;
@@ -376,6 +503,12 @@ function addLayers(all) {
     map.addSource(id, { type: "raster-dem", tiles: [`og://${r.id}/{z}/{x}/{y}`], bounds: r.bbox, minzoom: 0, maxzoom: 11, tileSize: 512, encoding: "terrarium", attribution: "Terrain: Mapterhorn, incl. Copernicus DEM" });
     map.addLayer({ ...shade, id: `shade-${r.id}`, source: id }, map.getStyle().metadata["offroad:hillshade-before"]);
   }
+}
+
+function layer(sat) {
+  for (const l of map.getStyle().layers) if (l.id === "sat" || l.id === "sat-us" || l.id.startsWith("shade-"))
+    map.setLayoutProperty(l.id, "visibility", l.id.startsWith("sat") === sat ? "visible" : "none");
+  $("layer-sat").setAttribute("aria-pressed", sat); $("layer-map").setAttribute("aria-pressed", !sat);
 }
 
 /** Trail lines come in per country, once the map is close enough to see them. */
@@ -460,18 +593,36 @@ async function main() {
   trails = await ready;
   set("trails", trails.map((t) => feature({ type: "Point", coordinates: [t.at[1], t.at[0]] }, { id: t.id })));
   map.on("click", onClick); map.on("moveend", nearLines); map.on("zoom", closer); closer(); dragLine();
-  await restore(); started = true; show(); nearLines(); search();
+  await restore(); started = true; show(); nearLines();
 }
 
 $("find").addEventListener("input", search);
+$("search").addEventListener("submit", (e) => { e.preventDefault(); $("found").querySelector("button")?.click(); });
+$("search").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { closeSearch(); return; }
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  const all = [$("find"), ...$("found").querySelectorAll("button")], n = all[all.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1)];
+  if (n) { n.focus(); e.preventDefault(); }
+});
+document.addEventListener("pointerdown", (e) => { if (!$("search").contains(e.target)) closeSearch(); });
+$("layer-map").onclick = () => layer(false);
+$("layer-sat").onclick = () => layer(true);
+$("place-close").onclick = () => { place = null; show(); };
+$("place-add").onclick = () => { const p = place.p; place = null; addPoint(p); };
 $("trail-close").onclick = () => { picked = null; show(); };
 $("trail-add").onclick = async () => { const t = picked; picked = null; await addTrail(t); };
 $("trail-gpx").onclick = () => save(picked.name, gpx(picked.name, picked.line, CREDIT[picked.cc] ?? "Trail data © OpenStreetMap contributors"));
 $("undo").onclick = $("back").onclick = () => { queue = queue.then(() => { if (past.length) items = past.pop(); toast(""); show(); }); };
 $("flip").onclick = reverse;
 $("clear").onclick = () => { change(() => []).then(() => { toast("Route cleared."); }); };
-$("gpx").onclick = () => {
-  const name = `Route ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })}, ${dist(whole().m)}`;
-  save(name, gpx(name, whole().line)); $("after").hidden = false;
+const routeName = () => `Route ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })}, ${dist(whole().m)}`;
+const after = (t) => { $("after").textContent = t; $("after").hidden = !t; };
+$("gpx").onclick = () => { const name = routeName(); save(name, gpx(name, whole().line)); after("Saved. Open the file with Offroad Gauges on your phone."); };
+$("send").textContent = tap === "Tap" ? "Open in Offroad Gauges" : "Send to my phone";
+$("send").onclick = async () => {
+  if (tap === "Click") { showCode(location.href, "On your phone, tap “Open in Offroad Gauges” under the map."); return; }
+  const name = routeName(); after(await shareGpx(name, gpx(name, whole().line)));
 };
+$("trail-send").onclick = () => showCode(`https://apestudios.app/offroad-gauges/plan/${picked.id}`, "The trail opens in Offroad Gauges.");
+$("phone-close").onclick = () => $("phone").close();
 main();

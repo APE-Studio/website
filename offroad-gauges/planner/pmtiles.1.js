@@ -19,7 +19,9 @@ export async function readRange(url, offset, length, signal, tries = 2) {
       signal.addEventListener("abort", onAbort, { once: true });
     }
     try {
-      const r = await fetch(url, { signal: stop.signal, headers: { Range: `bytes=${offset}-${offset + length - 1}` } });
+      // no-store: Chrome reads one range of a cached file at a time, which made
+      // the first view of the planet file take 5 s instead of about 1.
+      const r = await fetch(url, { cache: "no-store", signal: stop.signal, headers: { Range: `bytes=${offset}-${offset + length - 1}` } });
       if (r.status !== 206) { stop.abort(); throw new Error(`range read answered ${r.status}`); }
       const b = await r.arrayBuffer();
       if (b.byteLength > length) throw new Error("range read too long");

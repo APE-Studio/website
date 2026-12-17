@@ -72,7 +72,7 @@ Deno.test("gpx is escaped and has every point", () => {
   ok(g.includes("A &lt;b&gt; &amp; &quot;c&quot;")); eq(g.match(/<trkpt /g)!.length, 2);
 });
 Deno.test("the shipped limits hold Ramallah, not Mitzpe Ramon", async () => {
-  const l = limitsFrom(JSON.parse(await Deno.readTextFile(new URL("../offroad-gauges/planner/data/israel-limits.1.json", import.meta.url))));
+  const l = limitsFrom(JSON.parse(await Deno.readTextFile(new URL("../offroad-gauges/planner/data/israel-limits.json", import.meta.url))));
   ok(l.noRoute.has([31.9, 35.2])); ok(!l.noRoute.has([30.61, 34.8]));
 });
 Deno.test("a whole-file answer is dropped unread", async () => {

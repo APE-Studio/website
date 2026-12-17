@@ -257,7 +257,9 @@ function search() {
       const r = await fetch(`https://photon.komoot.io/api/?${new URLSearchParams({ q, limit: 6, lang: "en", lat: c.lat.toFixed(1), lon: c.lng.toFixed(1), zoom: 6, location_bias_scale: 0.9 })}`, { signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error(r.status);
       const seen = new Set();
-      more = (await r.json()).features.flatMap((f) => {
+      // A town near the map comes before a bigger one abroad; a nearby street does not.
+      const local = (f) => f.properties.osm_key !== "highway" && c.distanceTo({ lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }) < 3e5 ? 0 : 1;
+      more = (await r.json()).features.sort((a, b) => local(a) - local(b)).flatMap((f) => {
         const p = f.properties, name = p.name ?? [p.street, p.housenumber].filter(Boolean).join(" ");
         const sub = [...new Set([p.city, p.state, p.country])].filter((x) => x && x !== name).join(", "), k = `${name}|${sub}`;
         if (!name || seen.has(k)) return [];

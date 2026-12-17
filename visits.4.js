@@ -11,6 +11,7 @@
 (function () {
   var END = "https://ljjxnjqsggaavlqezobv.supabase.co/functions/v1/site-hit";
   var PAGES = ["/", "/bob/", "/offroad-gauges/", "/baby-bump/", "/pickleball/", "/smart-ass/", "/pott/app/",
+               "/offroad-gauges/planner/",
                "/offroad-gauges/blog/",
                "/offroad-gauges/blog/easy-4x4-trails-moab/",
                "/offroad-gauges/blog/colorado-4x4-passes-open/",

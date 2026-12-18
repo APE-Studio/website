@@ -1,7 +1,7 @@
 // deno run -A tests/planner_live.ts : real legs over the live Israel file.
-import { PMTiles } from "../offroad-gauges/planner/pmtiles.1.js";
-import { limitsFrom, Roads } from "../offroad-gauges/planner/route.1.js";
-const limits = limitsFrom(JSON.parse(await Deno.readTextFile(new URL("../offroad-gauges/planner/data/israel-limits.json", import.meta.url))));
+import { PMTiles } from "../dirt/planner/pmtiles.1.js";
+import { limitsFrom, Roads } from "../dirt/planner/route.1.js";
+const limits = limitsFrom(JSON.parse(await Deno.readTextFile(new URL("../dirt/planner/data/israel-limits.json", import.meta.url))));
 const url = "https://lzyjffhxkwlbhahsqzko.supabase.co/storage/v1/object/public/maps/regions/israel/israel-ways-20261214.pmtiles";
 const legs: Record<string, number[][]> = {
   "OffWays pair, Beersheba to Meitar": [[31.2106, 34.7964], [31.3751, 34.9612]],

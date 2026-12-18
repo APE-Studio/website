@@ -2,91 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Offroad Route Planner: Dirt Roads, Trails &amp; GPX</title>
-<meta name="description" content="Plan an offroad drive on a big screen. See 4x4 trails on a map with dirt roads, draw a route where drawing is available, and take it with you as a GPX file.">
-<link rel="canonical" href="https://apestudios.app/offroad-gauges/planner/">
-<meta name="apple-itunes-app" content="app-id=6822019733">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="APE Studios">
-<meta property="og:title" content="Offroad Route Planner: Dirt Roads, Trails &amp; GPX">
-<meta property="og:description" content="Plan an offroad drive on a big screen and take it with you as a GPX file.">
-<meta property="og:url" content="https://apestudios.app/offroad-gauges/planner/">
-<meta property="og:image" content="https://apestudios.app/assets/og/offroad-gauges-3.jpg">
-<meta name="twitter:card" content="summary_large_image">
+<!-- Offroad Gauges became Dirt. Live app versions, both stores, ads and Google
+     still link here: keep this page. It keeps the ?query and the #hash. -->
+<link rel="canonical" href="https://apestudios.app/dirt/planner/">
+<script>location.replace("/dirt/planner/" + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0;url=/dirt/planner/"></noscript>
 <meta name="theme-color" content="#F5EFDF">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/assets/studio/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="vendor/maplibre-gl.5.24.2.css">
-<link rel="stylesheet" href="planner.2.css">
-<script src="vendor/maplibre-gl.5.24.2.js" defer></script>
-<script src="planner.1.js" type="module"></script>
-<script src="/visits.4.js" defer></script>
+<style>
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px;
+         background: #F5EFDF; color: #1F1A1C; font-family: system-ui, -apple-system, sans-serif; text-align: center; }
+  a { color: inherit; font-weight: 600; }
+</style>
 </head>
 <body>
-<header class="bar">
-  <a class="brand" href="/offroad-gauges/"><img src="/assets/offroad/icon-160.webp" width="32" height="32" alt=""><span>Offroad Gauges</span></a>
-  <a class="get" href="https://apps.apple.com/app/id6822019733">Download the app</a>
-</header>
-<main>
-  <div id="map" role="region" aria-label="Map"></div>
-  <form id="search" role="search" aria-label="Search the map">
-    <input id="find" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search a place or trail" aria-label="Search a place or trail">
-    <ul id="found" hidden></ul>
-  </form>
-  <div id="layers" role="group" aria-label="Map layer"><button type="button" id="layer-map" aria-pressed="true">Map</button><button type="button" id="layer-sat" aria-pressed="false">Satellite</button></div>
-  <a id="osm" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
-  <p id="closer" hidden>Zoom in to see dirt roads</p>
-  <p id="toast" role="status" aria-live="polite" hidden></p>
-  <section id="panel" aria-label="Route planner">
-    <div class="scroll">
-      <div id="start">
-        <h1>Plan an offroad route</h1>
-        <p id="how">Click the map where you want to start, then where you want to go. The route follows dirt roads between your clicks.</p>
-        <p id="where"></p>
-        <button class="second" id="back" type="button" hidden>Undo clear</button>
-      </div>
-      <div id="place" hidden>
-        <button class="text" id="place-close" type="button">‹ Back</button>
-        <h2 id="place-name"></h2>
-        <p id="place-where"></p>
-        <button class="second" id="place-add" type="button">Start here</button>
-      </div>
-      <div id="trail" hidden>
-        <button class="text" id="trail-close" type="button">‹ Back</button>
-        <h2 id="trail-name"></h2>
-        <p id="trail-facts"></p>
-        <p class="warn" id="trail-zone" hidden></p>
-        <button class="second" id="trail-add" type="button">Add to my route</button>
-        <button class="second" id="trail-gpx" type="button">Download GPX</button>
-        <a class="second" id="trail-app">Open in the app</a>
-        <button class="second" id="trail-send" type="button">Send to my phone</button>
-      </div>
-      <div id="route" hidden>
-        <h2>Your route</h2>
-        <dl><div><dt>Distance</dt><dd id="r-km"></dd></div><div><dt>Driving</dt><dd id="r-time"></dd></div></dl>
-        <p id="r-mix" hidden><span class="key dirt" id="r-dirt"></span><span class="key road" id="r-road"> <span id="r-roads"></span></span></p>
-        <p class="warn" id="r-zone" hidden></p>
-        <p class="warn" id="r-closed" hidden></p>
-        <div class="row"><button class="second" id="undo" type="button">Undo</button><button class="second" id="flip" type="button">Reverse</button><button class="second" id="clear" type="button">Clear</button></div>
-        <p id="r-hint"></p>
-        <button class="second" id="gpx" type="button">Download GPX</button>
-        <details><summary id="stops-title">Points</summary><ol id="stops"></ol></details>
-      </div>
-    </div>
-    <div id="cta" hidden><p class="small">Roads from OpenStreetMap may be wrong or closed. This is not permission to drive.</p><button class="main" id="send" type="button">Send to my phone</button><p id="after" role="status" hidden></p></div>
-  </section>
-  <dialog id="phone" aria-labelledby="phone-title">
-    <h2 id="phone-title">Send to your phone</h2>
-    <p>Point your phone’s camera at this code and tap the link.</p>
-    <canvas id="code" role="img" aria-label="QR code with the link"></canvas>
-    <p id="phone-next"></p>
-    <button class="second" id="phone-copy" type="button">Copy the link instead</button>
-    <button class="main" id="phone-close" type="button">Done</button>
-  </dialog>
-</main>
-<noscript><p class="noscript">The planner needs JavaScript to draw the map.</p></noscript>
+  <p>Offroad Gauges is now Dirt. This page moved to<br>
+  <a href="/dirt/planner/">apestudios.app/dirt/planner/</a></p>
 </body>
 </html>

@@ -10,22 +10,22 @@
  * send Global Privacy Control or Do Not Track. */
 (function () {
   var END = "https://ljjxnjqsggaavlqezobv.supabase.co/functions/v1/site-hit";
-  var PAGES = ["/", "/bob/", "/offroad-gauges/", "/baby-bump/", "/pickleball/", "/smart-ass/", "/pott/app/",
-               "/offroad-gauges/planner/",
-               "/offroad-gauges/blog/",
-               "/offroad-gauges/blog/easy-4x4-trails-moab/",
-               "/offroad-gauges/blog/colorado-4x4-passes-open/",
-               "/offroad-gauges/blog/how-to-read-mvum/",
-               "/offroad-gauges/blog/offroad-maps-no-signal/",
-               "/offroad-gauges/trails/utah/",
-               "/offroad-gauges/trails/utah/chicken-corners/",
-               "/offroad-gauges/trails/utah/fins-and-things/",
-               "/offroad-gauges/trails/utah/gemini-bridges/",
-               "/offroad-gauges/trails/utah/hells-revenge/",
-               "/offroad-gauges/trails/utah/metal-masher/",
-               "/offroad-gauges/trails/utah/poison-spider-mesa/",
-               "/offroad-gauges/trails/utah/shafer-trail/",
-               "/offroad-gauges/trails/utah/white-rim-road/"];
+  var PAGES = ["/", "/bob/", "/dirt/", "/baby-bump/", "/pickleball/", "/smart-ass/", "/pott/app/",
+               "/dirt/planner/",
+               "/dirt/blog/",
+               "/dirt/blog/easy-4x4-trails-moab/",
+               "/dirt/blog/colorado-4x4-passes-open/",
+               "/dirt/blog/how-to-read-mvum/",
+               "/dirt/blog/offroad-maps-no-signal/",
+               "/dirt/trails/utah/",
+               "/dirt/trails/utah/chicken-corners/",
+               "/dirt/trails/utah/fins-and-things/",
+               "/dirt/trails/utah/gemini-bridges/",
+               "/dirt/trails/utah/hells-revenge/",
+               "/dirt/trails/utah/metal-masher/",
+               "/dirt/trails/utah/poison-spider-mesa/",
+               "/dirt/trails/utah/shafer-trail/",
+               "/dirt/trails/utah/white-rim-road/"];
   var SITE = /^(www\.)?apestudios\.app$/;
 
   if (!SITE.test(location.hostname)) return;

@@ -47,16 +47,17 @@
     <a class="btn" href="/">Back to APE Studios</a>
   </main>
   <script>
-  // A shared Offroad Gauges track (offroad-dashboard#567): people without the app land here.
+  // A shared Dirt track (offroad-dashboard#567): people without the app land here.
+  // App versions from when it was called Offroad Gauges share /offroad-gauges/plan/<id>: never drop that path.
   (function () {
-    var m = location.pathname.match(/^\/offroad-gauges\/plan\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i);
+    var m = location.pathname.match(/^\/(?:dirt|offroad-gauges)\/plan\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i);
     if (!m) return;
-    document.title = "A track in Offroad Gauges";
+    document.title = "A track in Dirt";
     document.querySelector("main").innerHTML =
       '<h1>A track to drive.</h1>' +
-      '<p>Someone shared this track with you. Open it in Offroad Gauges to see the route, the climbs and start navigation.</p>' +
+      '<p>Someone shared this track with you. Open it in Dirt to see the route, the climbs and start navigation.</p>' +
       '<a class="btn" href="offroadgauges://plan/' + m[1].toLowerCase() + '">Open in the app</a>' +
-      '<p style="margin-top:20px"><a href="https://apps.apple.com/app/id6822019733">Get Offroad Gauges on the App Store</a></p>';
+      '<p style="margin-top:20px"><a href="https://apps.apple.com/app/id6822019733">Get Dirt on the App Store</a></p>';
   })();
   </script>
 </body>

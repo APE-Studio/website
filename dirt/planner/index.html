@@ -20,9 +20,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/assets/studio/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/maplibre-gl.5.24.2.css">
-<link rel="stylesheet" href="planner.2.css">
+<link rel="stylesheet" href="planner.3.css">
 <script src="vendor/maplibre-gl.5.24.2.js" defer></script>
-<script src="planner.1.js" type="module"></script>
+<script src="planner.2.js" type="module"></script>
 <script src="/visits.5.js" defer></script>
 </head>
 <body>
@@ -52,17 +52,23 @@
         <button class="text" id="place-close" type="button">‹ Back</button>
         <h2 id="place-name"></h2>
         <p id="place-where"></p>
+        <p class="warn" id="place-zone" hidden>In an army firing zone. Entry needs army coordination, weekends too.</p>
+        <p id="place-closed" hidden>Dirt gives no directions to this area.</p>
         <button class="second" id="place-add" type="button">Start here</button>
       </div>
       <div id="trail" hidden>
         <button class="text" id="trail-close" type="button">‹ Back</button>
         <h2 id="trail-name"></h2>
         <p id="trail-facts"></p>
+        <dl><div><dt>Distance</dt><dd id="t-km"></dd></div><div><dt>Climb</dt><dd id="t-climb"></dd></div><div><dt>Driving</dt><dd id="t-time"></dd></div></dl>
+        <p id="trail-season" hidden><b id="t-season"></b> <span id="t-season-by"></span> <small id="t-credit"></small></p>
         <p class="warn" id="trail-zone" hidden></p>
         <button class="second" id="trail-add" type="button">Add to my route</button>
-        <button class="second" id="trail-gpx" type="button">Download GPX</button>
-        <a class="second" id="trail-app">Open in the app</a>
-        <button class="second" id="trail-send" type="button">Send to my phone</button>
+        <div class="pair">
+          <button class="second" id="trail-gpx" type="button">Download GPX</button>
+          <a class="second" id="trail-app">Open in the app</a>
+          <button class="second" id="trail-send" type="button">Send to my phone</button>
+        </div>
       </div>
       <div id="route" hidden>
         <h2>Your route</h2>

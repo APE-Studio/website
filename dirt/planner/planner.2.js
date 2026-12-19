@@ -2,9 +2,10 @@
  * pmtiles.1.js. The plan lives in the address after #, which browsers never
  * send to a server; nothing is stored. */
 import { PMTiles } from "./pmtiles.1.js";
-import { decode, gpx, inService, limitsFrom, metres, Roads, routeLink } from "./route.1.js";
+import { decode, gpx, inService, limitsFrom, metres, Roads, routeLink, Shapes } from "./route.1.js";
 import { numbers } from "./numbers.1.js";
 import { qr } from "./qr.1.js";
+import { estimate, haystack, placeNote, season, seasonCredit, words } from "./trail.1.js";
 
 const FILES = "https://lzyjffhxkwlbhahsqzko.supabase.co/storage/v1/object/public/maps";
 const PLANET = { osm: `${FILES}/planet/osm-2026-10-27.pmtiles`, landcover: `${FILES}/planet/landcover-2026-11-02.pmtiles` };
@@ -196,10 +197,10 @@ async function withLine(t) {
   return t;
 }
 
-const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const day = (s) => { const [m, d] = s.split("/").map(Number); return `${d} ${MONTH[m - 1]}`; };
-const season = (s) => /^\d\d\/\d\d-\d\d\/\d\d$/.test(s) ? `Open season ${s.split("-").map(day).join(" to ")}` : s ? `Open season ${s}` : "";
-const facts = (t) => [t.d && t.d[0].toUpperCase() + t.d.slice(1), dist(t.m), t.area].filter(Boolean).join(" · ");
+const level = (t) => t.d && t.d[0].toUpperCase() + t.d.slice(1);
+const facts = (...parts) => parts.filter(Boolean).join(" · ");
+const height = (m) => `${Math.round(miles ? m * 3.28084 : m)} ${miles ? "ft" : "m"}`;
+const COUNTRY = { US: "USA", AU: "Australia", EU: "Europe" };
 
 async function pick(t, fly) {
   try { await withLine(t); } catch { toast("That trail did not load. Try again."); return; }
@@ -246,9 +247,9 @@ function search() {
   if (q.length < 2) { rowsFor([]); return; }
   const at = /^(-?\d{1,2}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)$/.exec(q);
   if (at && Math.abs(at[1]) <= 85 && Math.abs(at[2]) <= 180) { rowsFor([{ name: q, sub: "Coordinates", go: () => goTo([+at[1], +at[2]], q, "Coordinates") }]); return; }
-  const words = q.toLowerCase().split(/\s+/);
-  const ours = trails.filter((t) => words.every((w) => `${t.name} ${t.area ?? ""}`.toLowerCase().includes(w))).slice(0, 4)
-    .map((t) => ({ name: t.name, sub: `Our trail · ${facts(t)}`, go: () => { place = null; pick(t, true); } }));
+  const asked = words(q);
+  const ours = trails.filter((t) => asked.length && asked.every((w) => (t.hay ??= haystack(t.name, t.area, COUNTRY[t.cc])).includes(w))).slice(0, 4)
+    .map((t) => ({ name: t.name, sub: facts("Our trail", level(t), dist(t.m), t.area), go: () => { place = null; pick(t, true); } }));
   rowsFor([...ours, { name: "Looking for places…" }]);
   searchTimer = setTimeout(async () => {
     let more;
@@ -318,13 +319,22 @@ function show() {
   $("cta").hidden = card || r.line.length < 2;
   if (place) {
     $("place-name").textContent = place.name; $("place-where").textContent = place.where;
-    $("place-add").hidden = !inService(place.p); $("place-add").textContent = on ? "Go here" : "Start here";
+    const note = inService(place.p) && placeNote(place.p, limits);
+    $("place-zone").hidden = note !== "zone"; $("place-closed").hidden = note !== "closed";
+    $("place-add").hidden = !inService(place.p) || note === "closed"; $("place-add").textContent = on ? "Go here" : "Start here";
   }
   placePin?.remove(); placePin = place ? new maplibregl.Marker({ color: "#C97D00" }).setLngLat([place.p[1], place.p[0]]).addTo(map) : null;
   $("after").hidden = true;
   if (picked) {
     $("trail-name").textContent = picked.name;
-    $("trail-facts").textContent = [facts(picked), season(picked.s)].filter(Boolean).join(". ");
+    $("trail-facts").textContent = facts(level(picked), picked.area);
+    $("t-km").textContent = dist(picked.m);
+    $("t-climb").parentElement.hidden = picked.up == null; $("t-climb").textContent = height(picked.up ?? 0);
+    $("t-time").parentElement.hidden = !picked.min; $("t-time").textContent = `~${estimate(picked.min ?? 0)}`;
+    const s = season(picked.s, picked.src);
+    $("trail-season").hidden = !s; $("trail-season").classList.toggle("shut", !!s?.closed);
+    $("t-season").textContent = s?.text ?? ""; $("t-season-by").textContent = s?.detail ?? "";
+    $("t-credit").textContent = seasonCredit(picked.src);
     $("trail-zone").hidden = !picked.zoneM;
     $("trail-zone").textContent = "Crosses an army firing zone. Entry needs army coordination, weekends too.";
     $("trail-add").hidden = picked.cc !== "IL";
@@ -451,12 +461,12 @@ function addLayers(all) {
   map.addSource("lines", none);
   map.addSource("picked", none); map.addSource("route", none);
   map.addSource("trails", { type: "geojson", cluster: true, clusterRadius: 38, clusterMaxZoom: 8, data: { type: "FeatureCollection", features: [] },
-    attribution: "Trails: OpenStreetMap; Victoria: State of Victoria (DEECA), CC BY 4.0" });
+    attribution: "Trails: OpenStreetMap; Victoria: State of Victoria (DEECA), CC BY 4.0. Seasons: USDA Forest Service MVUM, BLM" });
   const red = "#E0281E", closed = ["==", ["get", "closed"], 1], round = { "line-cap": "round", "line-join": "round" };
   const below = map.getLayer("slot-below-labels") ? "slot-below-labels" : undefined;
   const add = (l) => map.addLayer(l, below);
-  add({ id: "zone-fill", type: "fill", source: "zones", paint: { "fill-color": red, "fill-opacity": ["case", closed, .38, .12] } });
-  add({ id: "zone-edge", type: "line", source: "zones", filter: ["!", closed], paint: { "line-color": red, "line-opacity": .7, "line-width": 1.2, "line-dasharray": [5, 3.3] } });
+  add({ id: "zone-fill", type: "fill", source: "zones", paint: { "fill-color": red, "fill-antialias": false, "fill-opacity": ["case", closed, .38, .06] } });
+  add({ id: "zone-edge", type: "line", source: "zones", filter: ["!", closed], paint: { "line-color": red, "line-opacity": .5, "line-width": 1.2, "line-dasharray": [5, 3.3] } });
   add({ id: "closed-edge", type: "line", source: "zones", filter: closed, layout: round, paint: { "line-color": red, "line-width": 2.5 } });
   const width = (w) => ["interpolate", ["linear"], ["zoom"], 7, w * .6, 14, w];
   add({ id: "trail-lines", type: "line", source: "lines", minzoom: 7, layout: round, paint: { "line-color": "#7A4B00", "line-opacity": .75, "line-width": width(3.5) } });
@@ -527,7 +537,7 @@ const closer = () => { const z = map.getZoom(); $("closer").hidden = z >= 13 || 
 
 // ---- start
 
-const limitsReady = get("data/israel-limits.json").then((j) => (limits = Object.assign(limitsFrom(j), { json: j }))).catch(() => null);
+const limitsReady = get("data/israel-limits.json").then((j) => (limits = Object.assign(limitsFrom(j), { json: j, shownZones: new Shapes(j.zones.filter((z) => !z.hidden)) }))).catch(() => null);
 
 const asked = location.hash; // read before show() rewrites it
 async function restore() {
@@ -586,8 +596,8 @@ async function main() {
     b?.addEventListener("click", (e) => { if (box.classList.contains("quiet")) { box.classList.remove("quiet"); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   }
   show();
-  limitsReady.then((l) => l && set("zones", [...l.json.zones.filter((z) => !z.hidden).map((z) => [z, 0]), ...l.json.closed.map((z) => [z, 1])]
-    .map(([z, closed]) => feature({ type: "MultiPolygon", coordinates: rings(z) }, { closed }))));
+  limitsReady.then((l) => { if (place) show(); if (l) set("zones", [...l.json.zones.filter((z) => !z.hidden).map((z) => [z, 0]), ...l.json.closed.map((z) => [z, 1])]
+    .map(([z, closed]) => feature({ type: "MultiPolygon", coordinates: rings(z) }, { closed }))); });
   trails = await ready;
   set("trails", trails.map((t) => feature({ type: "Point", coordinates: [t.at[1], t.at[0]] }, { id: t.id })));
   map.on("click", onClick); map.on("moveend", nearLines); map.on("zoom", closer); closer(); dragLine();
@@ -595,7 +605,7 @@ async function main() {
 }
 
 $("find").addEventListener("input", search);
-$("search").addEventListener("submit", (e) => { e.preventDefault(); $("found").querySelector("button")?.click(); });
+$("search").addEventListener("submit", (e) => { e.preventDefault(); const b = $("found").querySelector("button"); b ? b.click() : search(); });
 $("search").addEventListener("keydown", (e) => {
   if (e.key === "Escape") { closeSearch(); return; }
   if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;

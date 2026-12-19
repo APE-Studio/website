@@ -1,4 +1,5 @@
-/* The web planner's page (website#72). Routing is route.2.js, file reading
+/* The web planner's page (website#72). Routing is route.2.js, the list's rules
+ * filter.1.js, file reading
  * pmtiles.1.js. The plan lives in the address after #, which browsers never
  * send to a server; nothing is stored. */
 import { PMTiles } from "./pmtiles.1.js";
@@ -7,6 +8,7 @@ import { numbers } from "./numbers.1.js";
 import { qr } from "./qr.1.js";
 import { band, gradeText, pointAt, profile, units, unpack } from "./heights.1.js";
 import { chart } from "./chart.1.js";
+import { admits, ANY, BANDS, count, dotIn, keepPlace, LEVELS, lineIn, nearestFew, ORDERS, sorted, summary, toggle } from "./filter.1.js";
 import { estimate, haystack, placeNote, season, seasonCredit, words } from "./trail.1.js";
 
 const FILES = "https://lzyjffhxkwlbhahsqzko.supabase.co/storage/v1/object/public/maps";
@@ -18,6 +20,8 @@ const get = async (p) => { const r = await fetch(p, { cache: "no-cache" }); if (
 const israel = Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Jerusalem";
 const miles = !israel && /^en-(US|GB)$/.test(navigator.language);
 const dist = (m) => { const v = m / (miles ? 1609.344 : 1000); return `${v < 10 ? v.toFixed(1) : Math.round(v)} ${miles ? "mi" : "km"}`; };
+/** A trail's length, to one decimal as in the app: rounder, it could read as outside its filter band. */
+const far = (m) => `${(m / (miles ? 1609.344 : 1000)).toFixed(1)} ${miles ? "mi" : "km"}`;
 const time = (min) => min < 60 ? `${Math.max(5, Math.round(min / 5) * 5)} min` : `${Math.floor(Math.round(min / 10) / 6)} h ${Math.round(min / 10) % 6 * 10 || ""}${Math.round(min / 10) % 6 ? " min" : ""}`.trim();
 
 const tap = matchMedia("(pointer: coarse)").matches ? "Tap" : "Click";
@@ -143,7 +147,7 @@ function change(make) {
     try {
       const next = await make();
       if (next?.error) why = next.error;
-      else if (next && !(why = await work(next))) { past.push(items); items = next; }
+      else if (next && !(why = await work(next))) { past.push(items); items = next; if (items.length) listing = false; }
     } catch (e) { console.error(e); why = "net"; }
     clearTimeout(wait);
     toast(why ? WHY[why] : "");
@@ -249,19 +253,20 @@ const COUNTRY = { US: "USA", AU: "Australia", EU: "Europe" };
 
 async function pick(t, fly) {
   try { await withLine(t); } catch { toast("That trail did not load. Try again."); return; }
+  if (listing && !picked && !place) { left = { center: map.getCenter(), zoom: map.getZoom(), top: $("rows").scrollTop, id: t.id }; moved = false; }
   picked = t; place = null;
   show();
   if (fly) fit(t.line);
 }
 
-function fit(l) {
+function fit(l, maxZoom = 14) {
   map.resize(); // the panel may just have changed the map's height
   const b = new maplibregl.LngLatBounds();
   for (const p of l) b.extend([p[1], p[0]]);
   const wide = innerWidth >= 760;
   // Far away, jump: flying there would load map all the way.
   const c = map.getCenter(), near = metres([c.lat, c.lng], l[0]) < 300000;
-  map.fitBounds(b, { padding: { top: wide ? 70 : 120, bottom: wide ? 100 : 60, right: 80, left: wide ? 400 : 40 }, maxZoom: 14, animate: near && !matchMedia("(prefers-reduced-motion: reduce)").matches });
+  map.fitBounds(b, { padding: { top: wide ? 70 : 120, bottom: wide ? 100 : 60, right: 80, left: wide ? 400 : 40 }, maxZoom, animate: near && !matchMedia("(prefers-reduced-motion: reduce)").matches });
 }
 
 // Places come from Photon (komoot's free search over OpenStreetMap). Only what
@@ -281,7 +286,7 @@ function rowsFor(list) {
 }
 function closeSearch() { turn++; clearTimeout(searchTimer); $("found").hidden = true; }
 function goTo(p, name, where, box) {
-  picked = null; place = { p, name, where };
+  picked = null; left = null; place = { p, name, where };
   if (box) fit([[box[1], box[0]], [box[3], box[2]]]);
   else { const c = map.getCenter(); (metres([c.lat, c.lng], p) < 300000 ? map.easeTo : map.jumpTo).call(map, { center: [p[1], p[0]], zoom: 13 }); }
   show();
@@ -293,8 +298,12 @@ function search() {
   const at = /^(-?\d{1,2}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)$/.exec(q);
   if (at && Math.abs(at[1]) <= 85 && Math.abs(at[2]) <= 180) { rowsFor([{ name: q, sub: "Coordinates", go: () => goTo([+at[1], +at[2]], q, "Coordinates") }]); return; }
   const asked = words(q);
-  const ours = trails.filter((t) => asked.length && asked.every((w) => (t.hay ??= haystack(t.name, t.area, COUNTRY[t.cc])).includes(w))).slice(0, 4)
-    .map((t) => ({ name: t.name, sub: facts("Our trail", level(t), dist(t.m), t.area), go: () => { place = null; pick(t, true); } }));
+  const named = trails.filter((t) => asked.length && asked.every((w) => (t.hay ??= haystack(t.name, t.area, COUNTRY[t.cc])).includes(w)));
+  // As in the app, a search looks in what the filter leaves. What it left out is said, with the way to it.
+  const fits = named.filter((t) => admits(filter, t)), out = named.length - fits.length;
+  const ours = fits.slice(0, 4)
+    .map((t) => ({ name: t.name, sub: facts("Our trail", level(t), far(t.m), t.area), go: () => { place = null; pick(t, true); } }));
+  if (out) ours.push({ name: "Clear filters", sub: `They hide ${out} ${out === 1 ? "trail" : "trails"} with this name`, go: () => { $("find").value = q; apply(ANY, true); search(); } });
   rowsFor([...ours, { name: "Looking for places…" }]);
   searchTimer = setTimeout(async () => {
     let more;
@@ -318,6 +327,149 @@ function search() {
     if (me === turn) rowsFor([...ours, ...more]);
   }, 350);
 }
+
+// ---- the list: the trails on the map now, filtered and in order
+
+let filter = ANY, order = "nearest", listing = false;
+let inView = [], listed = [];  // trails on the map; ids in the list, in order
+let left = null, moved = false; // the list and map as they were when a trail was opened, and whether the visitor has moved the map since
+let held = false, finger = false, scrolled = 0, later; // reasons to leave the list alone for a moment
+const loaded = new Set(), lineIds = new Set(); // countries whose lines are in; trails whose line is drawn
+const PAGE = 60; // rows made at a time
+
+/** The part of the map the panel leaves open: its edges and its middle, [lat, lon]. */
+function view() {
+  const box = $("map"), x = innerWidth >= 760 ? $("panel").getBoundingClientRect().right - box.getBoundingClientRect().left : 0;
+  const at = (a, b) => map.unproject([a, b]), w = box.clientWidth, h = box.clientHeight;
+  const sw = at(x, h), ne = at(w, 0), mid = at((x + w) / 2, h / 2);
+  return { w: sw.lng, s: sw.lat, e: ne.lng, n: ne.lat, mid: [mid.lat, mid.wrap().lng] };
+}
+
+/** The dots and lines the filter leaves. Every other list here reads the same two. */
+function drawTrails() {
+  const on = trails.filter((t) => admits(filter, t));
+  set("trails", on.map((t) => feature({ type: "Point", coordinates: [t.at[1], t.at[0]] }, { id: t.id })));
+  drawLines(on);
+}
+function drawLines(on = trails.filter((t) => admits(filter, t))) {
+  const l = on.filter((t) => t.line && loaded.has(t.cc));
+  lineIds.clear(); for (const t of l) lineIds.add(t.id);
+  set("lines", l.map((t) => feature({ type: "LineString", coordinates: coords(t.line) }, { id: t.id })));
+}
+
+/** Counts what is on the map and brings the list level with it. `top`: a new
+ * order or filter starts from the top; a moved map keeps the reader's row. */
+function refresh(top = false) {
+  if (held || !started) return;
+  const v = view(), lines = map.getZoom() >= 7; // where the line layer starts
+  inView = trails.filter((t) => admits(filter, t) && (dotIn(t.at, v) || (lines && lineIds.has(t.id) && lineIn(t.line, v))));
+  showFilter();
+  if (!listing || picked || place) return;
+  clearTimeout(later);
+  if (!top && (finger || performance.now() - scrolled < 250)) { later = setTimeout(refresh, 250); return; }
+  const next = sorted(inView, order, v.mid, (t) => lineIds.has(t.id)), ids = next.map((t) => t.id);
+  const n = next.length, say = n ? `${n} on the map${order === "nearest" && n > 1 ? ", nearest to its middle first" : ""}` : "No trails on the map";
+  if ($("l-count").textContent !== say) $("l-count").textContent = say;
+  showNone(!n);
+  if (top || ids.join() !== listed.join()) fill(next, ids, top);
+}
+
+function fill(next, ids, top) {
+  const box = $("rows"), ul = $("trails"), focus = ul.contains(document.activeElement) ? document.activeElement : null;
+  const row = top || box.scrollTop < 4 ? null : [...ul.children].find((li) => li.offsetTop + li.offsetHeight > box.scrollTop);
+  const id = row && keepPlace(listed, ids, row.dataset.id), gap = row ? row.offsetTop - box.scrollTop : 0;
+  listed = ids;
+  ul.replaceChildren(...next.slice(0, Math.max(PAGE, ids.indexOf(id) + PAGE)).map(rowOf));
+  box.scrollTop = id ? byId.get(id).row.offsetTop - gap : 0;
+  if (focus) (focus.isConnected ? focus : $("list-title")).focus({ preventScroll: true });
+}
+function more() {
+  const box = $("rows"), ul = $("trails"), n = ul.children.length;
+  if (n < listed.length && box.scrollHeight - box.scrollTop - box.clientHeight < 800) ul.append(...listed.slice(n, n + PAGE).map((id) => rowOf(byId.get(id))));
+}
+const byId = new Map();
+function rowOf(t) {
+  if (t.row) return t.row;
+  const li = t.row = document.createElement("li"), b = document.createElement("button"), n = document.createElement("b"), f = document.createElement("span");
+  li.dataset.id = t.id; b.type = "button"; n.textContent = t.name; f.textContent = facts(level(t), far(t.m), t.area); b.append(n, f);
+  const s = season(t.s, t.src);
+  if (s?.closed) { const c = document.createElement("span"); c.className = "shut"; c.textContent = s.text; b.append(c); }
+  b.onclick = () => pick(t, true).then(() => { if (picked === t) $("trail-name").focus({ preventScroll: true }); });
+  li.append(b);
+  return li;
+}
+
+function showNone(none) {
+  $("trails").hidden = none; $("none").hidden = !none;
+  if (!none) return;
+  const on = count(filter) > 0;
+  // The app's words when a filter leaves nothing.
+  const [title, text] = !trails.length ? ["Our trails did not load", "Reload the page to see them."]
+    : on ? ["No routes match", "Try a longer length or another difficulty."] : ["No trails here", "Move the map, or go to the nearest ones."];
+  $("none-title").textContent = title; $("none-text").textContent = text;
+  $("none-clear").hidden = !on; $("none-near").hidden = !trails.some((t) => admits(filter, t));
+}
+
+/** What is on, over the map, with its way out. */
+function showFilter() {
+  const n = count(filter), none = !inView.length;
+  $("filtered").hidden = !n; $("l-filter").textContent = n ? `Filter · ${n}` : "Filter";
+  const said = listing && !picked && !place; // the open list says it, with more room
+  $("f-none").hidden = !none || said; $("f-on").textContent = summary(filter, miles) + (none && !said ? "" : `\u00a0·\u00a0${inView.length}`);
+}
+
+function openList() { listing = true; left = null; show(); map.resize(); refresh(true); $("list-title").focus({ preventScroll: true }); }
+function closeList() { listing = false; show(); map.resize(); refresh(); (items.length ? $("undo") : $("browse")).focus({ preventScroll: true }); }
+/** Closes a trail or place. From the list, back to the list: the same rows, and
+ * the map as it was unless the visitor has moved it since. */
+function closeCard() {
+  const was = left; picked = null; place = null; left = null;
+  if (!listing) { show(); return; }
+  held = true; show(); map.resize();
+  if (was) { $("rows").scrollTop = was.top; if (!moved) map.jumpTo({ center: was.center, zoom: was.zoom }); }
+  held = false; scrolled = 0; refresh();
+  ((was && byId.get(was.id).row.querySelector("button")) || $("list-title")).focus({ preventScroll: true });
+}
+
+/** Sets the filter. As in the app, when that leaves nothing on the map, the map
+ * goes to the nearest that fit; not over a route being drawn. */
+function apply(f, stay) {
+  filter = f; drawTrails();
+  if (picked && !admits(f, picked)) { moved = true; closeCard(); }
+  refresh(true);
+  if (!stay && !inView.length && !items.length && !picked && !place) goNearest();
+}
+function goNearest() {
+  const { mid } = view(), near = nearestFew(trails.filter((t) => admits(filter, t)), mid);
+  if (!near.length) return;
+  held = true; // the list waits for the map to arrive
+  const one = metres(mid, near[0]) < 3e6; // both on one screen: only ever zoom out
+  if (one) fit([mid, ...near], map.getZoom()); else fit(near, 7);
+  const there = () => { held = false; refresh(true); };
+  if (map.isMoving()) map.once("moveend", there); else there();
+}
+
+// The filter sheet: nothing changes until "Show trails".
+let draft = ANY;
+function pills(box, all) {
+  box.replaceChildren(...all.map(([label, on, go]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", on);
+    b.onclick = () => { go(); drawSheet(); [...box.children].find((x) => x.textContent === label).focus(); };
+    return b;
+  }));
+}
+function drawSheet() {
+  const unit = miles ? "mi" : "km";
+  pills($("f-length"), [["Any", !draft.band, () => { draft = { ...draft, band: null }; }],
+    ...BANDS.map((b) => [(b.short ?? b)[unit], draft.band === b.id, () => { draft = { ...draft, band: b.id }; }])]);
+  pills($("f-level"), [["Any", !draft.levels.length, () => { draft = { ...draft, levels: [] }; }],
+    ...LEVELS.map(([id, name]) => [name, draft.levels.includes(id), () => { draft = { ...draft, levels: toggle(draft.levels, id) }; }])]);
+  $("f-clear").hidden = !count(draft);
+}
+function openFilter() { draft = filter; drawSheet(); $("filter").showModal(); }
+/** One tap, and the keyboard is not left on a button that is gone. */
+function clearFilter() { apply(ANY); (listing && !picked && !place ? $("l-filter") : $("browse")).focus({ preventScroll: true }); }
 
 // ---- to the phone
 
@@ -359,9 +511,10 @@ const set = (id, features) => map.getSource(id)?.setData({ type: "FeatureCollect
 
 function show() {
   const r = whole(), on = items.length > 0;
-  const card = !!picked || !!place;
+  const card = !!picked || !!place, list = listing && !card;
   $("trail").hidden = !picked; $("place").hidden = !place; $("route").hidden = card || !on; $("start").hidden = card || on;
-  $("cta").hidden = card || r.line.length < 2;
+  $("list").hidden = !list; $("sheet").hidden = list; $("panel").classList.toggle("listing", list);
+  $("cta").hidden = card || list || r.line.length < 2;
   if (place) {
     $("place-name").textContent = place.name; $("place-where").textContent = place.where;
     const note = inService(place.p) && placeNote(place.p, limits);
@@ -373,7 +526,7 @@ function show() {
   if (picked) {
     $("trail-name").textContent = picked.name;
     $("trail-facts").textContent = facts(level(picked), picked.area);
-    $("t-km").textContent = dist(picked.m);
+    $("t-km").textContent = far(picked.m);
     $("t-climb").parentElement.hidden = picked.up == null; $("t-climb").textContent = height(picked.up ?? 0);
     $("t-time").parentElement.hidden = !picked.min; $("t-time").textContent = `~${estimate(picked.min ?? 0)}`;
     const s = season(picked.s, picked.src);
@@ -487,6 +640,7 @@ async function onClick(e) {
   const group = map.queryRenderedFeatures(box, { layers: ["trail-groups"] })[0];
   if (group) {
     const z = await map.getSource("trails").getClusterExpansionZoom(group.properties.cluster_id);
+    moved = true;
     map.easeTo({ center: group.geometry.coordinates, zoom: z + 0.5 });
     return;
   }
@@ -494,7 +648,7 @@ async function onClick(e) {
   const f = map.queryRenderedFeatures(box, { layers: items.length ? ["trail-dots"] : ["trail-dots", "trail-lines"] })[0];
   const t = f && trails.find((q) => q.id === f.properties.id);
   if (t) { pick(t); return; }
-  if (picked) { picked = null; show(); return; }
+  if (picked) { closeCard(); return; }
   place = null;
   addPoint([e.lngLat.lat, e.lngLat.lng]);
 }
@@ -571,12 +725,13 @@ const drawn = new Set();
 async function nearLines() {
   if (map.getZoom() < 7) return;
   const b = map.getBounds().toArray().flat();
+  let fresh = false;
   for (const cc of new Set(trails.filter((t) => t.at[1] > b[0] && t.at[1] < b[2] && t.at[0] > b[1] && t.at[0] < b[3]).map((t) => t.cc))) {
     if (drawn.has(cc)) continue;
     drawn.add(cc);
-    try { await Promise.all(trails.filter((t) => t.cc === cc).map(withLine)); } catch { drawn.delete(cc); }
+    try { await Promise.all(trails.filter((t) => t.cc === cc).map(withLine)); loaded.add(cc); fresh = true; } catch { drawn.delete(cc); }
   }
-  set("lines", trails.filter((t) => t.line && drawn.has(t.cc)).map((t) => feature({ type: "LineString", coordinates: coords(t.line) }, { id: t.id })));
+  if (fresh) { drawLines(); refresh(); }
 }
 
 /** Map tiles hold dirt tracks from zoom 13 (measured 2026-12-17). */
@@ -646,9 +801,12 @@ async function main() {
   limitsReady.then((l) => { if (place) show(); if (l) set("zones", [...l.json.zones.filter((z) => !z.hidden).map((z) => [z, 0]), ...l.json.closed.map((z) => [z, 1])]
     .map(([z, closed]) => feature({ type: "MultiPolygon", coordinates: rings(z) }, { closed }))); });
   trails = await ready;
-  set("trails", trails.map((t) => feature({ type: "Point", coordinates: [t.at[1], t.at[0]] }, { id: t.id })));
-  map.on("click", onClick); map.on("moveend", nearLines); map.on("zoom", closer); closer(); dragLine();
-  await restore(); started = true; show(); nearLines();
+  for (const t of trails) byId.set(t.id, t);
+  drawTrails();
+  map.on("movestart", (e) => { if (e.originalEvent || e.geolocateSource) moved = true; });
+  map.on("click", onClick); map.on("moveend", () => { refresh(); nearLines(); }); map.on("zoom", closer); closer(); dragLine();
+  await restore(); started = true; show(); refresh(); nearLines();
+  $("browse").disabled = false;
 }
 
 $("find").addEventListener("input", search);
@@ -662,9 +820,25 @@ $("search").addEventListener("keydown", (e) => {
 document.addEventListener("pointerdown", (e) => { if (!$("search").contains(e.target)) closeSearch(); });
 $("layer-map").onclick = () => layer(false);
 $("layer-sat").onclick = () => layer(true);
-$("place-close").onclick = () => { place = null; show(); };
+$("place-close").onclick = $("trail-close").onclick = closeCard;
+$("browse").onclick = openList;
+$("list-close").onclick = closeList;
+$("order").replaceChildren(...ORDERS.map(([id, name]) => new Option(name, id)));
+$("order").value = order; // a reload may have kept another
+$("order").onchange = () => { order = $("order").value; refresh(true); };
+$("rows").addEventListener("scroll", () => { scrolled = performance.now(); more(); }, { passive: true });
+for (const [down, up] of [["touchstart", ["touchend", "touchcancel"]], ["mousedown", ["mouseup"]]]) {
+  $("rows").addEventListener(down, () => { finger = true; }, { passive: true });
+  for (const u of up) addEventListener(u, () => { finger = false; }, { passive: true });
+}
+$("l-filter").onclick = $("f-edit").onclick = openFilter;
+$("f-x").onclick = $("none-clear").onclick = clearFilter;
+$("none-near").onclick = goNearest;
+$("f-close").onclick = () => $("filter").close();
+$("filter").onclick = (e) => { if (e.target === $("filter")) $("filter").close(); }; // beside it
+$("f-clear").onclick = () => { draft = ANY; drawSheet(); $("f-show").focus(); };
+$("f-show").onclick = () => { $("filter").close(); apply(draft); };
 $("place-add").onclick = () => { const p = place.p; place = null; addPoint(p); };
-$("trail-close").onclick = () => { picked = null; show(); };
 $("trail-add").onclick = async () => { const t = picked; picked = null; await addTrail(t); };
 $("trail-gpx").onclick = async () => {
   const t = picked, high = await withHeights(t);

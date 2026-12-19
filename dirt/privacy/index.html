@@ -39,7 +39,7 @@
   <p>Dirt — APE Studios</p>
 </div></header>
 <main>
-<p><strong>Effective date:</strong> 14 December 2026<br>
+<p><strong>Effective date:</strong> 19 December 2026<br>
 <strong>Developer:</strong> APE Studios<br>
 <strong>Contact:</strong> <a href="mailto:support@apestudios.app">support@apestudios.app</a><br>
 <strong>Published at:</strong> <a href="https://apestudios.app/dirt/privacy/">https://apestudios.app/dirt/privacy/</a></p>
@@ -169,15 +169,18 @@ hidden-driver list along with everything else.</p>
 <a href="../terms/#public-plans">Terms of Service</a>.</p>
 
 <h2 id="day-planner">Day planner (only when you use it)</h2>
-<p>The day planner builds a day out of the routes in Explore. When you tap
-<strong>Plan my day</strong>, the app sends our server:</p>
+<p>The day planner builds a day out of the routes in Explore. When you open it,
+the app sends our server a start point rounded to about 1 km and, if that start
+is where you are, your phone's time zone, to show days you could drive. When you
+tap <strong>Plan my day</strong>, it sends:</p>
 <ul>
 <li><strong>A start point rounded to about 1 km</strong> (two decimal places): where you are if you chose Near me, or the area you picked. Never your exact position, your recorded trips or your saved plans.</li>
+<li><strong>Your phone's time zone</strong> (for example "America/Denver"), if you chose Near me, so the times of the day are right.</li>
 <li><strong>Your answers</strong>: the day, the time you leave, how long, how hard, the kind of vehicle, who is coming and what you want to see.</li>
 <li><strong>Your note, if you type one</strong> (up to 200 characters).</li>
 </ul>
 <p>Our server uses these to pick the routes and stops for the day and sends the
-day back. It does not keep the start point, the answers or the note. It does
+day back. It does not keep the start point, the time zone, the answers or the note. It does
 keep a count of the days each account has planned, so that the free plan and
 Pro's monthly allowance can be counted.</p>
 <p><strong>The note is read by Claude, made by Anthropic.</strong> If you type a note, our
@@ -300,7 +303,7 @@ The roles are the same on both:</p>
 <ul>
 <li><strong>The map</strong> — Google Maps on Android, Apple Maps on iPhone — draws the Map tab, the map behind trip cards, and the map on a shared trip image. Drawing a map means asking that service for it, so the area being viewed is sent to Google or Apple. On the Map tab that area is centred on you, so this amounts to your approximate position; behind a trip card it is the area that trip covered. This is the map service receiving it in order to draw, not us collecting it — we get nothing back.</li>
 <li><strong>Anthropic</strong> — reads the note you type in the day planner, if you type one, and nothing else, as described under <a href="#day-planner">Day planner</a>.</li>
-<li><strong>Place search</strong> (iPhone) — when you search for a place in the route planner, the text you type and the area of the map you are looking at are sent to Apple, which returns matching places. Apple receives it under Apple's privacy policy; we receive none of it.</li>
+<li><strong>Place search</strong> — when you search for a place in the route planner, the text you type and the area of the map you are looking at are sent to your phone's own place search, which returns matching places: Apple's on iPhone, and on Android the one built into your phone, usually Google's. They receive it under their own privacy policies; we receive none of it.</li>
 <li><strong>The store</strong> — Google Play Billing on Android, the App Store on iPhone — processes Pro subscriptions and the one-time purchase, and tells our server about the purchase as described under <strong>What we collect</strong>. Payment details are handled entirely by the store; the app never sees or stores payment information.</li>
 <li><strong>The rating prompt</strong> — on Android it opens the app's Play Store listing; on iPhone it is Apple's own rating sheet, which Apple shows or withholds.</li>
 <li><strong>Sign-in</strong> — Sign in with Google or Sign in with Apple, only if you choose it. The provider shows its own account screen and tells us which account you picked so we can create or find your account. The provider learns that you signed in to Dirt.</li>

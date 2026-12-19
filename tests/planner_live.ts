@@ -1,6 +1,6 @@
 // deno run -A tests/planner_live.ts : real legs over the live Israel file.
 import { PMTiles } from "../dirt/planner/pmtiles.1.js";
-import { limitsFrom, Roads } from "../dirt/planner/route.1.js";
+import { limitsFrom, Roads } from "../dirt/planner/route.2.js";
 const limits = limitsFrom(JSON.parse(await Deno.readTextFile(new URL("../dirt/planner/data/israel-limits.json", import.meta.url))));
 const url = "https://lzyjffhxkwlbhahsqzko.supabase.co/storage/v1/object/public/maps/regions/israel/israel-ways-20261214.pmtiles";
 const legs: Record<string, number[][]> = {

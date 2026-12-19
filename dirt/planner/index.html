@@ -20,9 +20,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/assets/studio/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/maplibre-gl.5.24.2.css">
-<link rel="stylesheet" href="planner.3.css">
+<link rel="stylesheet" href="planner.4.css">
 <script src="vendor/maplibre-gl.5.24.2.js" defer></script>
-<script src="planner.2.js" type="module"></script>
+<script src="planner.3.js" type="module"></script>
 <script src="/visits.5.js" defer></script>
 </head>
 <body>
@@ -64,6 +64,12 @@
         <p id="trail-season" hidden><b id="t-season"></b> <span id="t-season-by"></span> <small id="t-credit"></small></p>
         <p class="warn" id="trail-zone" hidden></p>
         <button class="second" id="trail-add" type="button">Add to my route</button>
+        <div id="heights" hidden>
+          <p id="h-read"></p>
+          <div id="h-chart" role="slider" tabindex="0" aria-label="Elevation profile" aria-describedby="h-text" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          <p id="h-key"><span class="b0">Under 20°</span><span class="b1">20–30°</span><span class="b2">30° and over</span></p>
+          <p id="h-text" class="unseen"></p>
+        </div>
         <div class="pair">
           <button class="second" id="trail-gpx" type="button">Download GPX</button>
           <a class="second" id="trail-app">Open in the app</a>

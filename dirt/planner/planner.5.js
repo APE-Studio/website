@@ -633,6 +633,7 @@ function show() {
   $("trail").hidden = !picked || !!place || near; $("place").hidden = !place; $("route").hidden = card || !on; $("start").hidden = card || on;
   $("list").hidden = !list; $("near").hidden = !near; $("sheet").hidden = list || near; $("panel").classList.toggle("listing", list);
   $("cta").hidden = card || list || r.line.length < 2;
+  $("gpx").hidden = r.line.length < 2 || phone && !oneTap; // where a phone saves a file, the main button does it
   if (place) {
     $("place-name").textContent = place.name; $("place-where").textContent = place.where; $("place-where").hidden = !place.where;
     $("place-badge").hidden = !place.icon; if (place.icon) $("place-badge").src = badge(place.icon);
@@ -987,7 +988,6 @@ $("gpx").onclick = () => download("Saved. Open the file with Dirt on your phone.
  * That is 1.7.1, live 2026-12-19. An older one opens and shows nothing, so the words
  * below wait for whoever comes back. Android keeps the file until 1.7.1 is live on Play. */
 const phone = tap === "Tap", oneTap = phone && !/Android/i.test(navigator.userAgent);
-$("gpx").hidden = phone && !oneTap; // the main button does the same there
 $("send").textContent = oneTap ? "Open in Dirt" : phone ? "Save for Dirt" : "Send to my phone";
 $("send").onclick = () => {
   if (!phone) return showCode(location.href, "On your phone, tap the green button under the map.");

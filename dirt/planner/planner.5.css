@@ -134,12 +134,54 @@ dd { margin: 0; font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabul
   #trail.tall .pair { position: sticky; bottom: -16px; z-index: 1; margin: 0 0 -16px; padding: 4px 0 max(12px, env(safe-area-inset-bottom)); background: var(--paper); }
   #toast { top: 64px; left: 8px; right: 64px; width: auto; max-width: none; transform: none; }
 }
-#closer { position: absolute; z-index: 3; top: 64px; left: 8px; margin: 0; padding: 4px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: 16px; font-size: .92rem; font-weight: 600; pointer-events: none; }
+#notes { position: absolute; z-index: 3; top: 64px; left: 8px; max-width: calc(100% - 72px); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+#filtered { display: flex; max-width: 100%; background: var(--paper); border: 1.5px solid var(--amber); border-radius: 24px; box-shadow: 0 1px 6px rgba(0, 0, 0, .2); pointer-events: auto; }
+#filtered button { min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; border-radius: 22px; font-size: .92rem; font-weight: 700; line-height: 1.2; cursor: pointer; }
+#f-edit { padding: 0 0 0 16px !important; text-align: left; }
+#f-none { display: block; }
+#f-none:not([hidden]) + span { color: var(--moss); font-weight: 600; }
+#closer { margin: 0; padding: 4px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: 16px; font-size: .92rem; font-weight: 600; pointer-events: none; }
+
+/* The list of trails and its filter. */
+#list { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#list .head { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; padding: 4px 16px 8px; border-bottom: 1px solid var(--rule); }
+#list .text { margin: 0; justify-self: start; }
+#list h2 { align-self: center; justify-self: end; }
+#list h2:focus, #trail-name:focus { outline: none; }
+#order, #l-filter { width: 100%; min-height: 44px; padding: 0 12px; background: none; color: var(--ink); border: 1.5px solid var(--forest); border-radius: 22px; font: 700 1rem/1.2 var(--body); cursor: pointer; }
+#l-count { grid-column: 1 / -1; margin: 8px 0 0; color: var(--moss); font-size: .92rem; line-height: 1.3; }
+#rows { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; }
+#trails { margin: 0; padding: 0; list-style: none; }
+#trails button { display: block; width: 100%; min-height: 60px; padding: 8px 16px; background: none; border: 0; border-bottom: 1px solid var(--rule); text-align: left; line-height: 1.35; cursor: pointer; }
+#trails button:hover { background: rgba(46, 64, 52, .08); }
+#trails button:focus-visible { outline-offset: -3px; }
+#trails b, #trails span { display: block; overflow-wrap: anywhere; }
+#trails span { color: var(--moss); font-size: .92rem; }
+#trails .shut { color: #B85400; font-weight: 600; }
+#none { padding: 16px; text-align: center; }
+h3 { margin: 0; font: 700 1.05rem/1.3 var(--body); }
+#none .second { margin-top: 16px; } #none .main { margin-top: 8px; }
+#filter { width: min(420px, calc(100% - 32px)); padding: 12px 20px 20px; }
+#filter .head { display: flex; align-items: center; gap: 12px; }
+#filter h2 { flex: 1; }
+#filter .text { margin: 0; }
+#f-close { width: 44px; height: 44px; margin-right: -12px; background: none; border: 0; font-weight: 700; cursor: pointer; }
+#filter h3 { margin-top: 12px; color: var(--moss); font-size: .95rem; }
+.pills { display: flex; gap: 6px; margin-top: 8px; }
+.pills button { flex: 1 1 auto; min-height: 44px; padding: 0 8px; background: rgba(46, 64, 52, .08); border: 0; border-radius: 22px; font-size: .9rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.pills button[aria-pressed=true] { background: var(--forest); color: var(--ground); }
+#f-level button:not(:first-child)[aria-pressed=true]::before { content: "✓ "; content: "✓ " / ""; }
+#filter .main { margin-top: 20px; }
+@media (max-width: 759px) {
+  /* One height whatever is listed: a panel that hugged its rows would resize the map, which changes the rows. */
+  #panel.listing { --h: min(57dvh, 100dvh - 262px); height: var(--h); max-height: var(--h); } /* a short phone keeps the map's buttons clear */
+  #filter { width: 100%; max-width: 100%; margin: auto 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); border-radius: var(--r) var(--r) 0 0; }
+}
 .noscript { padding: 16px; }
 
 @media (min-width: 760px) {
   #panel { position: absolute; z-index: 4; top: 72px; left: 16px; width: 340px; max-height: calc(100% - 88px); border: 1px solid var(--rule); border-radius: var(--r); box-shadow: 0 4px 18px rgba(0, 0, 0, .18); overflow: hidden; }
-  #closer { left: 372px; top: 16px; }
+  #notes { left: 372px; top: 16px; max-width: calc(100% - 600px); }
   #search { top: 16px; left: 16px; right: auto; width: 340px; }
   #layers { top: 10px; right: 64px; }
   #toast { left: calc(50% + 178px); max-width: min(420px, calc(100% - 480px)); }

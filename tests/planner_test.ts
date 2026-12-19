@@ -1,6 +1,6 @@
 // deno test --no-check --no-remote --allow-read tests/planner_test.ts
-import { PMTiles, readRange, tileId } from "../offroad-gauges/planner/pmtiles.1.js";
-import { decode, gpx, limitsFrom, metres, Roads, Shapes } from "../offroad-gauges/planner/route.1.js";
+import { PMTiles, readRange, tileId } from "../dirt/planner/pmtiles.1.js";
+import { decode, gpx, limitsFrom, metres, Roads, Shapes } from "../dirt/planner/route.1.js";
 
 const eq = (a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${JSON.stringify(a)} != ${JSON.stringify(b)}`); };
 const ok = (v: unknown, m = "not true") => { if (!v) throw new Error(m); };
@@ -72,7 +72,7 @@ Deno.test("gpx is escaped and has every point", () => {
   ok(g.includes("A &lt;b&gt; &amp; &quot;c&quot;")); eq(g.match(/<trkpt /g)!.length, 2);
 });
 Deno.test("the shipped limits hold Ramallah, not Mitzpe Ramon", async () => {
-  const l = limitsFrom(JSON.parse(await Deno.readTextFile(new URL("../offroad-gauges/planner/data/israel-limits.json", import.meta.url))));
+  const l = limitsFrom(JSON.parse(await Deno.readTextFile(new URL("../dirt/planner/data/israel-limits.json", import.meta.url))));
   ok(l.noRoute.has([31.9, 35.2])); ok(!l.noRoute.has([30.61, 34.8]));
 });
 Deno.test("a whole-file answer is dropped unread", async () => {
@@ -92,15 +92,15 @@ Deno.test("a whole-file answer is dropped unread", async () => {
 });
 
 Deno.test("a QR code has its three corners and grows with the text", async () => {
-  const { qr } = await import("../offroad-gauges/planner/qr.1.js");
-  const m = qr("https://apestudios.app/offroad-gauges/planner/")!;
+  const { qr } = await import("../dirt/planner/qr.1.js");
+  const m = qr("https://apestudios.app/dirt/planner/")!;
   const ring = (x: number, y: number) => m[y][x] && m[y + 6][x + 6] && !m[y + 1][x + 1] && m[y + 3][x + 3];
   if (!ring(0, 0) || !ring(m.length - 7, 0) || !ring(0, m.length - 7)) throw new Error("corners");
   if (qr("a".repeat(3000)) !== null || qr("a".repeat(2000))!.length <= m.length) throw new Error("size");
 });
 
 Deno.test("the app link carries the line as an encoded polyline", async () => {
-  const { routeLink } = await import("../offroad-gauges/planner/route.1.js");
+  const { routeLink } = await import("../dirt/planner/route.1.js");
   const u = routeLink("A & b", [[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]); // Google's own example
   if (u !== "offroadgauges://route?n=A%20%26%20b&l=" + encodeURIComponent("_p~iF~ps|U_ulLnnqC_mqNvxq`@")) throw new Error(u);
 });

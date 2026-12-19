@@ -315,7 +315,7 @@ const xml = (s) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&":
 /** Same shape as the app's own export (PlanGPX), so the app imports it. */
 export function gpx(name, line, credit = "© OpenStreetMap contributors · planned route") {
   const pts = line.map((p) => `<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}"></trkpt>`).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Offroad Gauges" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${xml(name)}</name><desc>${xml(credit)}</desc></metadata>\n<trk><name>${xml(name)}</name><trkseg>\n${pts}\n</trkseg></trk></gpx>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Dirt" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${xml(name)}</name><desc>${xml(credit)}</desc></metadata>\n<trk><name>${xml(name)}</name><trkseg>\n${pts}\n</trkseg></trk></gpx>\n`;
 }
 
 export function limitsFrom(json) {

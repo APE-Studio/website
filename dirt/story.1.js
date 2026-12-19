@@ -1,4 +1,4 @@
-/* Offroad Gauges story page (APE-Studio/ape-brain#120).
+/* Dirt story page (APE-Studio/ape-brain#120).
  * Reveals chapter copy and phones as they arrive, and counts the roll readout
  * from 0° to 20° as the climb chapter scrolls past. Does nothing under
  * prefers-reduced-motion: the page then shows everything, at 20°. */

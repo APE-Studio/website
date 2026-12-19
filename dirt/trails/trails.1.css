@@ -1,5 +1,6 @@
-/* Offroad Gauges blog. Standalone, same colours and type as story.1.css.
- * Change it? Copy to blog.N+1.css and point the pages at it (Cloudflare caches). */
+/* Dirt trail pages. Same look as the blog (blog.1.css).
+ * Pages are written by ape-brain skills/publish-track/trail_pages/build.py.
+ * Change it? Copy to trails.N+1.css and change CSS in build.py (Cloudflare caches). */
 :root {
   --forest: #2E4034; --amber: #C97D00; --ground: #F5EFDF; --ink: #22291F; --link: #7A4B00;
   --moss: #5A6650; --rule: rgba(46, 64, 52, .2); --fill: rgba(46, 64, 52, .13);
@@ -96,4 +97,27 @@ td:first-child { font-weight: 700; }
   .locator .sm { font-size: 22px; }
   th, td { padding-right: 14px; }
   .table table { min-width: 30rem; }
+}
+
+.sub { display: block; font: 600 1.15rem/1.4 var(--body); color: var(--moss); margin-top: 8px; }
+.tag a { color: inherit; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 12px; margin: 32px 0 0; padding: 18px 0; border-block: 1px solid var(--rule); }
+.facts dt { color: var(--moss); font-size: .95rem; }
+.facts dd { margin: 0; font-weight: 700; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.locator .river { fill: none; stroke: #9DB9BC; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+.locator .road { fill: none; stroke: #BFB18C; stroke-width: 4; stroke-linejoin: round; }
+.locator .case { fill: none; stroke: #EAE2CB; stroke-width: 8; stroke-linejoin: round; stroke-linecap: round; }
+.locator .end { fill: #EAE2CB; stroke: var(--forest); stroke-width: 4; }
+.locator .town { fill: var(--ink); }
+.locator .river-t { fill: #3F6468; }
+.locator .road-t { fill: #6B5C34; }
+.locator .scale { stroke: var(--ink); stroke-width: 3; }
+.locator text.dot { font-size: 20px; fill: #fff; stroke: none; }
+.num { display: inline-block; min-width: 1.4em; color: var(--moss); }
+@media (max-width: 560px) {
+  .locator text.dot { font-size: 22px; }
+  .facts { grid-template-columns: 1fr 1fr; }
+  .table.fit table { min-width: 0; }
+  .fit th:nth-child(4), .fit td:nth-child(4) { display: none; }
+  .fit td:nth-child(3) { white-space: nowrap; }
 }

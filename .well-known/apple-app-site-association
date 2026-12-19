@@ -39,7 +39,11 @@
         "components": [
           {
             "/": "/offroad-gauges/plan/*",
-            "comment": "A shared track: opens that plan in the app (offroad-dashboard#567)"
+            "comment": "A shared track: opens that plan in the app (offroad-dashboard#567). Live app versions share this path: never remove it"
+          },
+          {
+            "/": "/dirt/plan/*",
+            "comment": "The same link under the new name (offroad-dashboard#684)"
           }
         ]
       }

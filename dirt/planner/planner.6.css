@@ -142,12 +142,39 @@ dd { margin: 0; font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabul
 #f-none:not([hidden]) + span { color: var(--moss); font-weight: 600; }
 #closer { margin: 0; padding: 4px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: 16px; font-size: .92rem; font-weight: 600; pointer-events: none; }
 
+/* Places: near a trail, and the map's own icons. */
+.badge { flex: none; width: 34px; height: 34px; }
+.what { display: flex; align-items: center; gap: 12px; }
+.what p { margin: 0; }
+#place-badge { width: 40px; height: 40px; }
+.ring { width: 46px; height: 46px; border: 4px solid var(--amber); border-radius: 50%; pointer-events: none; }
+.spot { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.spot.on { z-index: 2; }
+.spot.on .badge { width: 42px; height: 42px; border-radius: 50%; box-shadow: 0 0 0 4px var(--amber); }
+#near-open { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 12px; padding: 0 12px; background: rgba(46, 64, 52, .08); border: 0; border-radius: var(--r-in); text-align: left; font-weight: 700; cursor: pointer; }
+#near-open:hover { background: rgba(46, 64, 52, .14); }
+#near-open::after { content: "›"; content: "›" / ""; color: var(--moss); font-size: 1.3rem; line-height: 1; }
+#near-count { flex: 1; font-size: .95rem; }
+#near-kinds { display: flex; gap: 2px; } #near-kinds .badge { width: 22px; height: 22px; }
+#near { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#near .head { flex: none; display: flex; align-items: center; gap: 12px; padding: 4px 16px; border-bottom: 1px solid var(--rule); }
+#near .text { margin: 0; flex: none; } #near h2 { font-size: 1.2rem; }
+#near-rows { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#near-rows > p { margin: 0; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); color: var(--moss); font-size: .82rem; }
+#near-rows a { color: inherit; }
+#nears { margin: 0; padding: 0; list-style: none; }
+#nears button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 16px; background: none; border: 0; border-bottom: 1px solid var(--rule); text-align: left; line-height: 1.35; cursor: pointer; }
+#nears button:hover { background: rgba(46, 64, 52, .08); }
+#nears button[aria-current] { background: rgba(201, 125, 0, .16); box-shadow: inset 4px 0 var(--amber); }
+#nears button:focus-visible { outline-offset: -3px; }
+#nears span > * { display: block; overflow-wrap: anywhere; } #nears span span { color: var(--moss); font-size: .92rem; }
+
 /* The list of trails and its filter. */
 #list { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #list .head { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; padding: 4px 16px 8px; border-bottom: 1px solid var(--rule); }
 #list .text { margin: 0; justify-self: start; }
 #list h2 { align-self: center; justify-self: end; }
-#list h2:focus, #trail-name:focus { outline: none; }
+#list h2:focus, #trail-name:focus, #near-title:focus, #place-name:focus { outline: none; }
 #order, #l-filter { width: 100%; min-height: 44px; padding: 0 12px; background: none; color: var(--ink); border: 1.5px solid var(--forest); border-radius: 22px; font: 700 1rem/1.2 var(--body); cursor: pointer; }
 #l-count { grid-column: 1 / -1; margin: 8px 0 0; color: var(--moss); font-size: .92rem; line-height: 1.3; }
 #rows { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; }
@@ -177,6 +204,16 @@ h3 { margin: 0; font: 700 1.05rem/1.3 var(--body); }
   #panel.listing { --h: min(57dvh, 100dvh - 262px); height: var(--h); max-height: var(--h); } /* a short phone keeps the map's buttons clear */
   #filter { width: 100%; max-width: 100%; margin: auto 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); border-radius: var(--r) var(--r) 0 0; }
 }
+/* A trail with a chart and places: both fit without scrolling. */
+#heights:not([hidden]) + #near-open { margin-top: 8px; }
+#heights:has(+ #near-open:not([hidden])) #h-chart { height: 112px; }
+@media (max-width: 759px) {
+  #trail.tall #heights:has(+ #near-open:not([hidden])) #h-chart { height: 84px; }
+  #trail.tall #near-open { min-height: 44px; }
+}
+@media (max-width: 759px) and (min-height: 701px) { #panel:has(.tall:not([hidden]) #near-open:not([hidden])) { max-height: 60dvh; } }
+/* A short phone scrolls: the places come before the chart, not under the buttons. */
+@media (max-width: 759px) and (max-height: 700px) { #trail.tall #heights { order: 1; } #trail.tall .pair { order: 2; } }
 .noscript { padding: 16px; }
 
 @media (min-width: 760px) {

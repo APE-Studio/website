@@ -1,6 +1,5 @@
 /* The web planner's page (website#72). Routing is route.2.js, the list's rules
- * filter.1.js, file reading
- * pmtiles.1.js. The plan lives in the address after #, which browsers never
+ * filter.1.js, the places' rules places.1.js, file reading pmtiles.1.js. The plan lives in the address after #, which browsers never
  * send to a server; nothing is stored. */
 import { PMTiles } from "./pmtiles.1.js";
 import { decode, gpx, inService, limitsFrom, metres, Roads, routeLink, Shapes } from "./route.2.js";
@@ -9,6 +8,7 @@ import { qr } from "./qr.1.js";
 import { band, gradeText, pointAt, profile, units, unpack } from "./heights.1.js";
 import { chart } from "./chart.1.js";
 import { admits, ANY, BANDS, count, dotIn, keepPlace, LEVELS, lineIn, nearestFew, ORDERS, sorted, summary, toggle } from "./filter.1.js";
+import { arrange, best, countText, FINGER, ICON, iconPlace, NEAR, spaced, whereText } from "./places.1.js";
 import { estimate, haystack, placeNote, season, seasonCredit, words } from "./trail.1.js";
 
 const FILES = "https://lzyjffhxkwlbhahsqzko.supabase.co/storage/v1/object/public/maps";
@@ -246,6 +246,123 @@ function showHeights() {
   });
 }
 
+// ---- places: near the open trail, and the map's own icons
+
+// The list of places near the open trail, the one chosen in it, their icons on
+// the map, and whether the visitor has moved the map since the list opened.
+let nearOpen = false, chosen = null, nearPins = [], wandered = false;
+
+/** The trail's places in driving order, read when it is opened. A failed read shows nothing, as in the app. */
+function placesNear(t) {
+  if (!t.pl) return Promise.resolve([]);
+  return (t.near ??= Promise.all([get(`data/places/${t.id}.json`), withHeights(t), limitsReady])
+    .then(([rows, high, l]) => (t.places = arrange(rows, high?.line ?? t.line, l?.zones)))
+    .catch((e) => { console.warn("places", e); t.near = null; return []; }));
+}
+
+/** The map's own badge, so the card carries the icon that was clicked. The map
+ * has none for an arch, a spring or a cave: those three are drawn here, alike. */
+const OWN = {
+  arch: ["#215A43", "M9 24V17a8 8 0 0 1 16 0v7h-4.5v-6.500a3.500 3.500 0 0 0-7 0V24z"],
+  spring: ["#1F6C9E", "M17 8c3.500 4.500 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 2-5.500 5.500-10z"],
+  cave: ["#215A43", "M7.500 24 14 10.500l3 4.500 2-2.500L26.500 24H21a4 4 0 0 0-8 0z"],
+};
+const SAME = { history: "historic" };
+const badges = new Map();
+function badge(kind) {
+  if (badges.has(kind)) return badges.get(kind);
+  const own = OWN[kind];
+  let url = "";
+  if (own) url = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="${own[0]}" stroke="#fff" stroke-width="2"/><path fill="#fff" d="${own[1]}"/></svg>`)}`;
+  else {
+    const i = map.getImage(`base:offroad-${SAME[kind] ?? kind}-day`)?.data;
+    if (i) {
+      const c = document.createElement("canvas"); c.width = i.width; c.height = i.height;
+      c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(i.data), i.width, i.height), 0, 0);
+      url = c.toDataURL();
+    }
+  }
+  if (url) badges.set(kind, url);
+  return url;
+}
+function badgeImage(kind) { const i = document.createElement("img"); i.className = "badge"; i.alt = ""; i.src = badge(kind); return i; }
+
+/** The trail's row, its list and its icons on the map. */
+function showNear() {
+  const t = picked, all = t?.places ?? [];
+  $("near-open").hidden = !t?.pl || (!!t.places && !all.length);
+  if (t?.pl && !t.places) placesNear(t).then((l) => {
+    if (picked !== t) return;
+    if (l.length) showNear(); else $("near-open").hidden = true;
+  });
+  if ($("near-open").dataset.of !== `${t?.id}${all.length}`) {
+    $("near-open").dataset.of = `${t?.id}${all.length}`;
+    $("near-count").textContent = all.length ? countText(all.length) : "";
+    $("near-kinds").replaceChildren(...[...new Set(all.map((q) => q.kind))].slice(0, 3).map(badgeImage));
+    $("nears").replaceChildren(...all.map((q) => {
+      const li = document.createElement("li"), b = document.createElement("button"), w = document.createElement("span");
+      for (const [tag, text] of [["b", q.name], ["span", NEAR[q.kind]], ["span", whereText(q, miles)]]) { const e = document.createElement(tag); e.textContent = text; e.dir = "auto"; w.append(e); }
+      b.type = "button"; b.append(badgeImage(q.kind), w); b.onclick = () => choose(q, true);
+      li.append(b); q.row = b;
+      return li;
+    }));
+  }
+  for (const q of all) q === chosen ? q.row.setAttribute("aria-current", "true") : q.row.removeAttribute("aria-current");
+  drawNear();
+}
+function drawNear() {
+  for (const m of nearPins) m.remove();
+  nearPins = [];
+  if (!picked?.places?.length) return;
+  const c = map.getCenter(), perPx = 40075016.7 * Math.cos(c.lat * Math.PI / 180) / (512 * 2 ** map.getZoom());
+  for (const q of spaced(picked.places, perPx * 38, chosen)) {
+    // The list says the same to a keyboard and a screen reader.
+    const el = document.createElement("div"); el.className = q === chosen ? "spot on" : "spot"; el.setAttribute("aria-hidden", "true");
+    el.append(badgeImage(q.kind));
+    el.addEventListener("click", (e) => { e.stopPropagation(); choose(q); });
+    const m = new maplibregl.Marker({ element: el }).setLngLat([q.p[1], q.p[0]]).addTo(map);
+    el.removeAttribute("aria-label"); el.removeAttribute("role"); el.removeAttribute("tabindex");
+    nearPins.push(m);
+  }
+}
+/** A place near the trail, from the list (the map goes there) or from its icon on the map. */
+function choose(q, go) {
+  if (!nearOpen) { nearOpen = true; wandered = false; }
+  place = null; chosen = q;
+  show(); map.resize();
+  if (!go) q.row.scrollIntoView({ block: "nearest" });
+  // The list may have taken the part of the map the icon was on.
+  const v = view(), off = q.p[0] < v.s || q.p[0] > v.n || q.p[1] < v.w || q.p[1] > v.e;
+  if (go || off) fit([q.p], go ? Math.max(14, map.getZoom()) : map.getZoom());
+}
+function openNear() { nearOpen = true; wandered = false; $("near-rows").scrollTop = 0; show(); map.resize(); $("near-title").focus({ preventScroll: true }); }
+/** Back to the trail, and to the whole of it if a place was shown and the map is as we left it. */
+function closeNear() {
+  const back = chosen && !wandered; nearOpen = false; chosen = null;
+  show(); map.resize();
+  if (back) fit(picked.line);
+  $("near-open").focus({ preventScroll: true });
+}
+
+/** The place icon the map drew nearest the click. */
+function iconAt({ x, y }) {
+  if (!map.getLayer("offroad-places")) return null;
+  return best(map.queryRenderedFeatures([[x - FINGER, y - FINGER], [x + FINGER, y + FINGER]], { layers: ["offroad-places"] }).flatMap((f) => {
+    const w = f.geometry.type === "Point" && iconPlace(f.properties);
+    if (!w) return [];
+    const at = map.project(f.geometry.coordinates);
+    return [{ ...w, p: [f.geometry.coordinates[1], f.geometry.coordinates[0]], off: Math.hypot(at.x - x, at.y - y) }];
+  }));
+}
+/** Says what an icon is. The trail, list or route under the card stays as it was. */
+function openIcon(i) {
+  place = { p: i.p, name: i.title, where: i.detail, icon: i.kind };
+  show(); map.resize();
+  const at = map.project([i.p[1], i.p[0]]), box = $("map"); // the card may have covered it
+  if (at.y > box.clientHeight - 24 || at.x > box.clientWidth) fit([i.p], map.getZoom());
+  $("place-name").focus({ preventScroll: true });
+}
+
 const level = (t) => t.d && t.d[0].toUpperCase() + t.d.slice(1);
 const facts = (...parts) => parts.filter(Boolean).join(" · ");
 const height = (m) => `${Math.round(miles ? m * 3.28084 : m)} ${miles ? "ft" : "m"}`;
@@ -254,7 +371,7 @@ const COUNTRY = { US: "USA", AU: "Australia", EU: "Europe" };
 async function pick(t, fly) {
   try { await withLine(t); } catch { toast("That trail did not load. Try again."); return; }
   if (listing && !picked && !place) { left = { center: map.getCenter(), zoom: map.getZoom(), top: $("rows").scrollTop, id: t.id }; moved = false; }
-  picked = t; place = null;
+  picked = t; place = null; nearOpen = false; chosen = null;
   show();
   if (fly) fit(t.line);
 }
@@ -286,7 +403,7 @@ function rowsFor(list) {
 }
 function closeSearch() { turn++; clearTimeout(searchTimer); $("found").hidden = true; }
 function goTo(p, name, where, box) {
-  picked = null; left = null; place = { p, name, where };
+  picked = null; left = null; nearOpen = false; chosen = null; place = { p, name, where };
   if (box) fit([[box[1], box[0]], [box[3], box[2]]]);
   else { const c = map.getCenter(); (metres([c.lat, c.lng], p) < 300000 ? map.easeTo : map.jumpTo).call(map, { center: [p[1], p[0]], zoom: 13 }); }
   show();
@@ -420,22 +537,23 @@ function showFilter() {
 
 function openList() { listing = true; left = null; show(); map.resize(); refresh(true); $("list-title").focus({ preventScroll: true }); }
 function closeList() { listing = false; show(); map.resize(); refresh(); (items.length ? $("undo") : $("browse")).focus({ preventScroll: true }); }
-/** Closes a trail or place. From the list, back to the list: the same rows, and
+/** Closes a trail or place. An icon's card goes back to what it was opened over. From the list, back to the list: the same rows, and
  * the map as it was unless the visitor has moved it since. */
 function closeCard() {
-  const was = left; picked = null; place = null; left = null;
+  if (place && picked) { place = null; show(); map.resize(); $(nearOpen ? "near-title" : "trail-name").focus({ preventScroll: true }); return; }
+  const was = left; picked = null; place = null; left = null; nearOpen = false; chosen = null;
   if (!listing) { show(); return; }
   held = true; show(); map.resize();
   if (was) { $("rows").scrollTop = was.top; if (!moved) map.jumpTo({ center: was.center, zoom: was.zoom }); }
   held = false; scrolled = 0; refresh();
-  ((was && byId.get(was.id).row.querySelector("button")) || $("list-title")).focus({ preventScroll: true });
+  ((was && byId.get(was.id).row?.querySelector("button")) || $("list-title")).focus({ preventScroll: true });
 }
 
 /** Sets the filter. As in the app, when that leaves nothing on the map, the map
  * goes to the nearest that fit; not over a route being drawn. */
 function apply(f, stay) {
   filter = f; drawTrails();
-  if (picked && !admits(f, picked)) { moved = true; closeCard(); }
+  if (picked && !admits(f, picked)) { moved = true; place = null; closeCard(); }
   refresh(true);
   if (!stay && !inView.length && !items.length && !picked && !place) goNearest();
 }
@@ -511,18 +629,20 @@ const set = (id, features) => map.getSource(id)?.setData({ type: "FeatureCollect
 
 function show() {
   const r = whole(), on = items.length > 0;
-  const card = !!picked || !!place, list = listing && !card;
-  $("trail").hidden = !picked; $("place").hidden = !place; $("route").hidden = card || !on; $("start").hidden = card || on;
-  $("list").hidden = !list; $("sheet").hidden = list; $("panel").classList.toggle("listing", list);
+  const card = !!picked || !!place, near = !!picked && !place && nearOpen, list = listing && !card;
+  $("trail").hidden = !picked || !!place || near; $("place").hidden = !place; $("route").hidden = card || !on; $("start").hidden = card || on;
+  $("list").hidden = !list; $("near").hidden = !near; $("sheet").hidden = list || near; $("panel").classList.toggle("listing", list);
   $("cta").hidden = card || list || r.line.length < 2;
   if (place) {
-    $("place-name").textContent = place.name; $("place-where").textContent = place.where;
+    $("place-name").textContent = place.name; $("place-where").textContent = place.where; $("place-where").hidden = !place.where;
+    $("place-badge").hidden = !place.icon; if (place.icon) $("place-badge").src = badge(place.icon);
     const note = inService(place.p) && placeNote(place.p, limits);
     $("place-zone").hidden = note !== "zone"; $("place-closed").hidden = note !== "closed";
     $("place-add").hidden = !inService(place.p) || note === "closed"; $("place-add").textContent = on ? "Go here" : "Start here";
   }
-  placePin?.remove(); placePin = place ? new maplibregl.Marker({ color: "#C97D00" }).setLngLat([place.p[1], place.p[0]]).addTo(map) : null;
+  placePin?.remove(); placePin = place ? new maplibregl.Marker(place.icon ? { element: ring() } : { color: "#C97D00" }).setLngLat([place.p[1], place.p[0]]).addTo(map) : null;
   $("after").hidden = true;
+  showNear();
   if (picked) {
     $("trail-name").textContent = picked.name;
     $("trail-facts").textContent = facts(level(picked), picked.area);
@@ -582,6 +702,9 @@ function show() {
   if (started && location.hash !== hash) history.replaceState(null, "", location.pathname + location.search + hash);
 }
 
+/** Around the clicked icon, which stays in sight. */
+function ring() { const e = document.createElement("div"); e.className = "ring"; return e; }
+
 /** The numbers of the roads a route uses: on the line when zoomed out, and in words. */
 let numbered = "";
 async function roadNumbers(r) {
@@ -605,7 +728,7 @@ function dragLine() {
   map.on("mousemove", (e) => {
     if (e.originalEvent.buttons) return;
     $("map").classList.toggle("grab", !!at(e));
-    $("map").classList.toggle("over", map.queryRenderedFeatures(box(e), { layers: ["trail-dots", "trail-lines"] }).length > 0);
+    $("map").classList.toggle("over", map.queryRenderedFeatures(box(e), { layers: ["trail-dots", "trail-lines"] }).length > 0 || (iconAt(e.point)?.off ?? 99) <= ICON);
   });
   const start = (e) => {
     if (e.points?.length > 1 || e.originalEvent.button || e.originalEvent.target !== map.getCanvas()) return;
@@ -644,10 +767,17 @@ async function onClick(e) {
     map.easeTo({ center: group.geometry.coordinates, zoom: z + 0.5 });
     return;
   }
+  // As in the app: a trail's dot, an icon under the pointer, a trail's line, then an icon a finger only came near.
+  const icon = iconAt(e.point), dot = map.queryRenderedFeatures(box, { layers: ["trail-dots"] }).length > 0;
+  if (icon && icon.off <= ICON && !dot) { openIcon(icon); return; }
   // While a route is being drawn, a click beside a trail's line is a point; its dot still opens it.
   const f = map.queryRenderedFeatures(box, { layers: items.length ? ["trail-dots"] : ["trail-dots", "trail-lines"] })[0];
   const t = f && trails.find((q) => q.id === f.properties.id);
   if (t) { pick(t); return; }
+  if (icon && tap === "Tap") { openIcon(icon); return; }
+  // Beside an icon's card or the places' list, a click only puts it away.
+  if (place?.icon) { closeCard(); return; }
+  if (nearOpen) { closeNear(); return; }
   if (picked) { closeCard(); return; }
   place = null;
   addPoint([e.lngLat.lat, e.lngLat.lng]);
@@ -724,7 +854,8 @@ function layer(sat) {
 const drawn = new Set();
 async function nearLines() {
   if (map.getZoom() < 7) return;
-  const b = map.getBounds().toArray().flat();
+  // A trail can cross the map and start well outside it: look 3 degrees further (the furthest reaches 2.7).
+  const b = map.getBounds().toArray().flat().map((v, i) => v + (i < 2 ? -3 : 3));
   let fresh = false;
   for (const cc of new Set(trails.filter((t) => t.at[1] > b[0] && t.at[1] < b[2] && t.at[0] > b[1] && t.at[0] < b[3]).map((t) => t.cc))) {
     if (drawn.has(cc)) continue;
@@ -803,8 +934,8 @@ async function main() {
   trails = await ready;
   for (const t of trails) byId.set(t.id, t);
   drawTrails();
-  map.on("movestart", (e) => { if (e.originalEvent || e.geolocateSource) moved = true; });
-  map.on("click", onClick); map.on("moveend", () => { refresh(); nearLines(); }); map.on("zoom", closer); closer(); dragLine();
+  map.on("movestart", (e) => { if (e.originalEvent || e.geolocateSource) moved = wandered = true; });
+  map.on("click", onClick); map.on("moveend", () => { refresh(); nearLines(); drawNear(); }); map.on("zoom", closer); closer(); dragLine();
   await restore(); started = true; show(); refresh(); nearLines();
   $("browse").disabled = false;
 }
@@ -821,6 +952,7 @@ document.addEventListener("pointerdown", (e) => { if (!$("search").contains(e.ta
 $("layer-map").onclick = () => layer(false);
 $("layer-sat").onclick = () => layer(true);
 $("place-close").onclick = $("trail-close").onclick = closeCard;
+$("near-open").onclick = openNear; $("near-close").onclick = closeNear;
 $("browse").onclick = openList;
 $("list-close").onclick = closeList;
 $("order").replaceChildren(...ORDERS.map(([id, name]) => new Option(name, id)));

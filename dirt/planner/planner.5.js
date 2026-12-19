@@ -984,9 +984,9 @@ const after = (t) => { $("after").textContent = t; $("after").hidden = !t; };
 const download = (say) => { const name = routeName(); save(name, gpx(name, whole().line)); after(say); };
 $("gpx").onclick = () => download("Saved. Open the file with Dirt on your phone.");
 /** iPhone, one tap: the app version that reads offroadgauges://route (offroad-dashboard#635).
- * Turn it on once that version is live: an older app opens and shows nothing. `?app` tries it. */
-const APP_OPENS_ROUTES = false;
-const phone = tap === "Tap", oneTap = phone && !/Android/i.test(navigator.userAgent) && (APP_OPENS_ROUTES || new URLSearchParams(location.search).has("app"));
+ * That is 1.7.1, live 2026-12-19. An older one opens and shows nothing, so the words
+ * below wait for whoever comes back. Android keeps the file until 1.7.1 is live on Play. */
+const phone = tap === "Tap", oneTap = phone && !/Android/i.test(navigator.userAgent);
 $("gpx").hidden = phone && !oneTap; // the main button does the same there
 $("send").textContent = oneTap ? "Open in Dirt" : phone ? "Save for Dirt" : "Send to my phone";
 $("send").onclick = () => {
@@ -994,7 +994,7 @@ $("send").onclick = () => {
   const l = whole().line;
   if (!oneTap || l.length > 10000) return download(openIt);
   after(""); location.href = routeLink(routeName(), l);
-  setTimeout(() => { if (!document.hidden) after("Did the app not open? Install Dirt, or use Download GPX."); }, 4000);
+  setTimeout(() => { if (!document.hidden) after("Route not in the app? Install or update Dirt, or use Download GPX."); }, 4000);
 };
 $("trail-send").onclick = () => showCode(`https://apestudios.app/offroad-gauges/plan/${picked.id}`, "The trail opens in Dirt.");
 $("phone-close").onclick = () => $("phone").close();

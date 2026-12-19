@@ -1,6 +1,6 @@
 // deno test --no-check --no-remote --allow-read tests/planner_test.ts
 import { PMTiles, readRange, tileId } from "../dirt/planner/pmtiles.1.js";
-import { decode, gpx, limitsFrom, metres, Roads, Shapes } from "../dirt/planner/route.1.js";
+import { decode, gpx, limitsFrom, metres, Roads, Shapes } from "../dirt/planner/route.2.js";
 
 const eq = (a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${JSON.stringify(a)} != ${JSON.stringify(b)}`); };
 const ok = (v: unknown, m = "not true") => { if (!v) throw new Error(m); };
@@ -100,7 +100,7 @@ Deno.test("a QR code has its three corners and grows with the text", async () =>
 });
 
 Deno.test("the app link carries the line as an encoded polyline", async () => {
-  const { routeLink } = await import("../dirt/planner/route.1.js");
+  const { routeLink } = await import("../dirt/planner/route.2.js");
   const u = routeLink("A & b", [[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]); // Google's own example
   if (u !== "offroadgauges://route?n=A%20%26%20b&l=" + encodeURIComponent("_p~iF~ps|U_ulLnnqC_mqNvxq`@")) throw new Error(u);
 });

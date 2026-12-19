@@ -1,7 +1,7 @@
 // deno test --no-check --no-remote --allow-read tests/trail_test.ts
 // The season cases are the iPhone app's own (OpenSeasonTest.swift), same dates.
 import { estimate, haystack, placeNote, season, seasonCredit, windows, words } from "../dirt/planner/trail.1.js";
-import { limitsFrom, Shapes } from "../dirt/planner/route.1.js";
+import { limitsFrom, Shapes } from "../dirt/planner/route.2.js";
 
 const eq = (a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${JSON.stringify(a)} != ${JSON.stringify(b)}`); };
 const on = (dates: string | null, y: number, m: number, d: number, source: string | null = "USFS") => season(dates, source, new Date(y, m - 1, d, 12));

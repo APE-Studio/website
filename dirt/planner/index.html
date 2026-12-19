@@ -20,9 +20,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/assets/studio/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/maplibre-gl.5.24.2.css">
-<link rel="stylesheet" href="planner.2.css">
+<link rel="stylesheet" href="planner.6.css">
 <script src="vendor/maplibre-gl.5.24.2.js" defer></script>
-<script src="planner.1.js" type="module"></script>
+<script src="planner.5.js" type="module"></script>
 <script src="/visits.5.js" defer></script>
 </head>
 <body>
@@ -38,31 +38,47 @@
   </form>
   <div id="layers" role="group" aria-label="Map layer"><button type="button" id="layer-map" aria-pressed="true">Map</button><button type="button" id="layer-sat" aria-pressed="false">Satellite</button></div>
   <a id="osm" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
-  <p id="closer" hidden>Zoom in to see dirt roads</p>
+  <div id="notes">
+    <div id="filtered" role="group" aria-label="Filter" hidden><button type="button" id="f-edit"><b id="f-none" hidden>No routes match</b><span id="f-on"></span></button><button type="button" id="f-x" aria-label="Clear filters">✕</button></div>
+    <p id="closer" hidden>Zoom in to see dirt roads</p>
+  </div>
   <p id="toast" role="status" aria-live="polite" hidden></p>
   <section id="panel" aria-label="Route planner">
-    <div class="scroll">
+    <div class="scroll" id="sheet">
       <div id="start">
         <h1>Plan an offroad route</h1>
         <p id="how">Click the map where you want to start, then where you want to go. The route follows dirt roads between your clicks.</p>
         <p id="where"></p>
         <button class="second" id="back" type="button" hidden>Undo clear</button>
+        <button class="second" id="browse" type="button" disabled>Browse our trails</button>
       </div>
       <div id="place" hidden>
         <button class="text" id="place-close" type="button">‹ Back</button>
-        <h2 id="place-name"></h2>
-        <p id="place-where"></p>
+        <div class="what"><img class="badge" id="place-badge" alt="" hidden><div><h2 id="place-name" tabindex="-1"></h2><p id="place-where"></p></div></div>
+        <p class="warn" id="place-zone" hidden>In an army firing zone. Entry needs army coordination, weekends too.</p>
+        <p id="place-closed" hidden>Dirt gives no directions to this area.</p>
         <button class="second" id="place-add" type="button">Start here</button>
       </div>
       <div id="trail" hidden>
         <button class="text" id="trail-close" type="button">‹ Back</button>
-        <h2 id="trail-name"></h2>
+        <h2 id="trail-name" tabindex="-1"></h2>
         <p id="trail-facts"></p>
+        <dl><div><dt>Distance</dt><dd id="t-km"></dd></div><div><dt>Climb</dt><dd id="t-climb"></dd></div><div><dt>Driving</dt><dd id="t-time"></dd></div></dl>
+        <p id="trail-season" hidden><b id="t-season"></b> <span id="t-season-by"></span> <small id="t-credit"></small></p>
         <p class="warn" id="trail-zone" hidden></p>
         <button class="second" id="trail-add" type="button">Add to my route</button>
-        <button class="second" id="trail-gpx" type="button">Download GPX</button>
-        <a class="second" id="trail-app">Open in the app</a>
-        <button class="second" id="trail-send" type="button">Send to my phone</button>
+        <div id="heights" hidden>
+          <p id="h-read"></p>
+          <div id="h-chart" role="slider" tabindex="0" aria-label="Elevation profile" aria-describedby="h-text" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          <p id="h-key"><span class="b0">Under 20°</span><span class="b1">20–30°</span><span class="b2">30° and over</span></p>
+          <p id="h-text" class="unseen"></p>
+        </div>
+        <button type="button" id="near-open" hidden><span id="near-count"></span><span id="near-kinds"></span></button>
+        <div class="pair">
+          <button class="second" id="trail-gpx" type="button">Download GPX</button>
+          <a class="second" id="trail-app">Open in the app</a>
+          <button class="second" id="trail-send" type="button">Send to my phone</button>
+        </div>
       </div>
       <div id="route" hidden>
         <h2>Your route</h2>
@@ -76,6 +92,31 @@
         <details><summary id="stops-title">Points</summary><ol id="stops"></ol></details>
       </div>
     </div>
+    <div id="list" hidden>
+      <div class="head">
+        <button class="text" id="list-close" type="button">‹ Back</button>
+        <h2 id="list-title" tabindex="-1">Trails</h2>
+        <select id="order" aria-label="Order"></select>
+        <button type="button" id="l-filter">Filter</button>
+        <p id="l-count" role="status"></p>
+      </div>
+      <div id="rows">
+        <ul id="trails" aria-labelledby="list-title"></ul>
+        <div id="none" hidden>
+          <h3 id="none-title"></h3>
+          <p id="none-text"></p>
+          <button class="second" id="none-clear" type="button">Clear filters</button>
+          <button class="main" id="none-near" type="button">Show the nearest</button>
+        </div>
+      </div>
+    </div>
+    <div id="near" hidden>
+      <div class="head"><button class="text" id="near-close" type="button">‹ Back</button><h2 id="near-title" tabindex="-1">Places near the track</h2></div>
+      <div id="near-rows">
+        <ul id="nears" aria-labelledby="near-title"></ul>
+        <p>Places © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. One may be closed or gone.</p>
+      </div>
+    </div>
     <div id="cta" hidden><p class="small">Roads from OpenStreetMap may be wrong or closed. This is not permission to drive.</p><button class="main" id="send" type="button">Send to my phone</button><p id="after" role="status" hidden></p></div>
   </section>
   <dialog id="phone" aria-labelledby="phone-title">
@@ -85,6 +126,14 @@
     <p id="phone-next"></p>
     <button class="second" id="phone-copy" type="button">Copy the link instead</button>
     <button class="main" id="phone-close" type="button">Done</button>
+  </dialog>
+  <dialog id="filter" aria-labelledby="f-title">
+    <div class="head"><h2 id="f-title">Filter trails</h2><button class="text" id="f-clear" type="button">Clear all</button><button id="f-close" type="button" aria-label="Close">✕</button></div>
+    <h3 id="f-h1">Length</h3>
+    <div class="pills" id="f-length" role="group" aria-labelledby="f-h1"></div>
+    <h3 id="f-h2">Difficulty</h3>
+    <div class="pills" id="f-level" role="group" aria-labelledby="f-h2"></div>
+    <button class="main" id="f-show" type="button">Show trails</button>
   </dialog>
 </main>
 <noscript><p class="noscript">The planner needs JavaScript to draw the map.</p></noscript>

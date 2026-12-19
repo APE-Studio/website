@@ -52,7 +52,6 @@ dialog { width: min(360px, calc(100% - 32px)); padding: 24px; background: var(--
 dialog::backdrop { background: rgba(34, 41, 31, .55); }
 #code { display: block; width: 100%; max-width: 264px; margin: 16px auto 0; image-rendering: pixelated; }
 dialog .main { margin-top: 8px; }
-#place-where + .second { margin-top: 16px; }
 #found button { display: block; width: 100%; min-height: 48px; padding: 8px 0; background: none; border: 0; border-bottom: 1px solid var(--rule); text-align: left; cursor: pointer; }
 #found b { display: block; }
 #found span { color: var(--moss); font-size: .92rem; }
@@ -70,7 +69,14 @@ dd { margin: 0; font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabul
 .main:disabled, .second:disabled { opacity: .45; cursor: default; }
 .second { margin-top: 8px; background: none; color: var(--ink); border: 1.5px solid var(--forest); }
 .second:hover:not(:disabled) { background: rgba(46, 64, 52, .08); }
-#trail-facts + .second, #trail-zone + .second { margin-top: 16px; }
+#trail-zone + .second, #place > .second { margin-top: 16px; }
+#trail dl { gap: 24px; }
+#trail-season > * { display: block; }
+#t-season { color: var(--moss); font-weight: 600; }
+#t-season::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: currentColor; vertical-align: 2px; }
+.shut #t-season { color: #B85400; }
+#t-season-by, #t-credit { color: var(--moss); font-size: .92rem; }
+#t-credit { font-size: .82rem; }
 .text { min-height: 44px; margin: -8px 0 0; padding: 0; background: none; border: 0; color: var(--link); font-weight: 700; cursor: pointer; }
 #panel details { margin-top: 8px; }
 #panel summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
@@ -98,6 +104,7 @@ dd { margin: 0; font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabul
   #layers button[aria-pressed=true] { display: none; } /* one button: the other layer */
   #route h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #route dl { margin-top: 0; }
+  .pair { display: flex; gap: 8px; } .pair .second { flex: 1; }
   #toast { top: 64px; left: 8px; right: 64px; width: auto; max-width: none; transform: none; }
 }
 #closer { position: absolute; z-index: 3; top: 64px; left: 8px; margin: 0; padding: 4px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: 16px; font-size: .92rem; font-weight: 600; pointer-events: none; }

@@ -20,9 +20,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/assets/studio/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/maplibre-gl.5.24.2.css">
-<link rel="stylesheet" href="planner.5.css">
+<link rel="stylesheet" href="planner.6.css">
 <script src="vendor/maplibre-gl.5.24.2.js" defer></script>
-<script src="planner.4.js" type="module"></script>
+<script src="planner.5.js" type="module"></script>
 <script src="/visits.5.js" defer></script>
 </head>
 <body>
@@ -54,8 +54,7 @@
       </div>
       <div id="place" hidden>
         <button class="text" id="place-close" type="button">‹ Back</button>
-        <h2 id="place-name"></h2>
-        <p id="place-where"></p>
+        <div class="what"><img class="badge" id="place-badge" alt="" hidden><div><h2 id="place-name" tabindex="-1"></h2><p id="place-where"></p></div></div>
         <p class="warn" id="place-zone" hidden>In an army firing zone. Entry needs army coordination, weekends too.</p>
         <p id="place-closed" hidden>Dirt gives no directions to this area.</p>
         <button class="second" id="place-add" type="button">Start here</button>
@@ -74,6 +73,7 @@
           <p id="h-key"><span class="b0">Under 20°</span><span class="b1">20–30°</span><span class="b2">30° and over</span></p>
           <p id="h-text" class="unseen"></p>
         </div>
+        <button type="button" id="near-open" hidden><span id="near-count"></span><span id="near-kinds"></span></button>
         <div class="pair">
           <button class="second" id="trail-gpx" type="button">Download GPX</button>
           <a class="second" id="trail-app">Open in the app</a>
@@ -108,6 +108,13 @@
           <button class="second" id="none-clear" type="button">Clear filters</button>
           <button class="main" id="none-near" type="button">Show the nearest</button>
         </div>
+      </div>
+    </div>
+    <div id="near" hidden>
+      <div class="head"><button class="text" id="near-close" type="button">‹ Back</button><h2 id="near-title" tabindex="-1">Places near the track</h2></div>
+      <div id="near-rows">
+        <ul id="nears" aria-labelledby="near-title"></ul>
+        <p>Places © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. One may be closed or gone.</p>
       </div>
     </div>
     <div id="cta" hidden><p class="small">Roads from OpenStreetMap may be wrong or closed. This is not permission to drive.</p><button class="main" id="send" type="button">Send to my phone</button><p id="after" role="status" hidden></p></div>

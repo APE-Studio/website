@@ -984,10 +984,11 @@ const routeName = () => `Route ${new Date().toLocaleDateString("en-GB", { day: "
 const after = (t) => { $("after").textContent = t; $("after").hidden = !t; };
 const download = (say) => { const name = routeName(); save(name, gpx(name, whole().line)); after(say); };
 $("gpx").onclick = () => download("Saved. Open the file with Dirt on your phone.");
-/** iPhone, one tap: the app version that reads offroadgauges://route (offroad-dashboard#635).
- * That is 1.7.1, live 2026-12-19. An older one opens and shows nothing, so the words
- * below wait for whoever comes back. Android keeps the file until 1.7.1 is live on Play. */
-const phone = tap === "Tap", oneTap = phone && !/Android/i.test(navigator.userAgent);
+/** One tap on a phone: the app version that reads offroadgauges://route. iPhone 1.7.1
+ * (offroad-dashboard#635), live 2026-12-19; Android 1.7.1 (32) (offroad-dashboard#734),
+ * on Play 2026-12-20. An older app opens and shows nothing, and a phone without the app
+ * stays here, so the words below wait for whoever comes back. */
+const phone = tap === "Tap", oneTap = phone;
 $("send").textContent = oneTap ? "Open in Dirt" : phone ? "Save for Dirt" : "Send to my phone";
 $("send").onclick = () => {
   if (!phone) return showCode(location.href, "On your phone, tap the green button under the map.");

@@ -6,7 +6,7 @@
  * Play button. Anyone else (desktop), or an Android visitor on an iOS-only
  * app, gets nothing. It appears once the page's own store badge has scrolled
  * away and hides again while a badge is on screen. The tap is counted by
- * visits.5.js like any other store link. Nothing is stored. */
+ * visits.6.js like any other store link. Nothing is stored. */
 (function () {
   var me = document.currentScript;
   if (!me) return;

@@ -182,7 +182,7 @@ function whole() {
     }
     if (it.t) {
       put(line(it), "trail", i, true);
-      sum.m += it.t.m; sum.dirtM += it.t.m; sum.minutes += it.t.m / 1000 * 3; sum.zoneM += it.t.zoneM;
+      sum.m += it.t.m; sum.dirtM += it.t.m; sum.minutes += it.t.min ?? it.t.m / 1000 * 3; sum.zoneM += it.t.zoneM;
     }
   });
   sum.line = sum.line.filter((p, i) => !i || p[0] !== sum.line[i - 1][0] || p[1] !== sum.line[i - 1][1]);

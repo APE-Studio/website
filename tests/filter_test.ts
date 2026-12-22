@@ -1,6 +1,6 @@
 // deno test --no-check --no-remote --allow-read tests/filter_test.ts
 // Bands, levels and orders: the iPhone app's own cases (PlanMapFilterTest, ExploreSortTest).
-import { admits, ANY, BANDS, count, dotIn, keepPlace, LEVELS, lineIn, nearestFew, ORDERS, sorted, summary, toggle } from "../dirt/planner/filter.1.js";
+import { admits, ANY, BANDS, count, dotIn, keepPlace, LEVELS, lineIn, MOAB, nearestFew, nearestTo, ORDERS, sorted, summary, toggle } from "../dirt/planner/filter.2.js";
 
 const eq = (a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${JSON.stringify(a)} != ${JSON.stringify(b)}`); };
 const t = (id: string, km: number, d?: string, at = [0, 0]) => ({ id, m: km * 1000, d, at });
@@ -62,4 +62,12 @@ Deno.test("on the real list: every trail has a level and is in one band, both wa
   const all = JSON.parse(await Deno.readTextFile(new URL("../dirt/planner/data/trails.json", import.meta.url)));
   for (const x of all) eq([BANDS.filter((b) => admits({ band: b.id, levels: [] }, x)).length, LEVELS.filter(([d]) => admits({ band: null, levels: [d] }, x)).length], [1, 1]);
   for (const b of BANDS) for (const [d] of LEVELS) if (!all.some((x: unknown) => admits({ band: b.id, levels: [d] }, x))) throw new Error(`${b.id} ${d}: none`);
+});
+Deno.test("show the nearest: by the visitor, or Moab when unknown or too far", () => {
+  const moab = t("m", 9, "hard", MOAB), england = t("e", 9, "easy", [52.6, 0]), all = [england, moab];
+  eq(nearestTo(all, [51.5, -0.1]), { near: [england.at], moab: false });
+  eq(nearestTo(all, [32.1, 34.8]), { near: [MOAB], moab: true }); // Israel: England is 3,500 km away
+  eq(nearestTo(all, null), { near: [MOAB], moab: true });
+  eq(nearestTo([england], null), { near: [england.at], moab: true }); // a filter that leaves none at Moab
+  eq(nearestTo([], null), { near: [], moab: true });
 });

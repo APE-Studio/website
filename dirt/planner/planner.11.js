@@ -1,5 +1,5 @@
 /* The web planner's page (website#72). Routing is route.2.js, the list's rules
- * filter.1.js, the places' rules places.1.js, file reading pmtiles.1.js. The plan lives in the address after #, which browsers never
+ * filter.2.js, the places' rules places.1.js, file reading pmtiles.1.js. The plan lives in the address after #, which browsers never
  * send to a server; nothing is stored. */
 import { PMTiles } from "./pmtiles.1.js";
 import { decode, gpx, inService, limitsFrom, metres, Roads, routeLink, Shapes } from "./route.2.js";
@@ -7,7 +7,7 @@ import { numbers } from "./numbers.1.js";
 import { qr } from "./qr.1.js";
 import { band, gradeText, pointAt, profile, units, unpack } from "./heights.1.js";
 import { chart } from "./chart.1.js";
-import { admits, ANY, BANDS, count, dotIn, keepPlace, LEVELS, lineIn, nearestFew, ORDERS, sorted, summary, toggle } from "./filter.1.js";
+import { admits, ANY, BANDS, count, dotIn, keepPlace, LEVELS, lineIn, MOAB, nearestTo, ORDERS, sorted, summary, toggle } from "./filter.2.js";
 import { arrange, best, countText, FINGER, ICON, iconPlace, NEAR, spaced, whereText } from "./places.1.js";
 import { estimate, haystack, placeNote, season, seasonCredit, words } from "./trail.1.js";
 
@@ -505,15 +505,34 @@ function more() {
   if (n < listed.length && box.scrollHeight - box.scrollTop - box.clientHeight < 800) ul.append(...listed.slice(n, n + PAGE).map((id) => rowOf(byId.get(id))));
 }
 const byId = new Map();
+/** A trail as Explore shows it in the app (PublicPlanTile): its picture, made by
+ * ape-brain's planner_thumbs.py, then name, area, season, length and level. */
 function rowOf(t) {
   if (t.row) return t.row;
-  const li = t.row = document.createElement("li"), b = document.createElement("button"), n = document.createElement("b"), f = document.createElement("span");
-  li.dataset.id = t.id; b.type = "button"; n.textContent = t.name; f.textContent = facts(level(t), far(t.m), t.area); b.append(n, f);
+  const li = t.row = document.createElement("li"), b = document.createElement("button");
+  const put = (tag, text, name) => { const e = document.createElement(tag); if (text) e.textContent = text; if (name) e.className = name; b.append(e); return e; };
+  li.dataset.id = t.id; b.type = "button";
+  const img = put("img"); img.alt = ""; img.width = 400; img.height = 240; img.loading = "lazy"; img.decoding = "async";
+  img.onerror = () => sketch(t, img);
+  img.src = `data/thumbs/${t.id}.webp`;
+  put("b", t.name);
+  if (t.area) put("span", t.area);
   const s = season(t.s, t.src);
-  if (s?.closed) { const c = document.createElement("span"); c.className = "shut"; c.textContent = s.text; b.append(c); }
+  if (s?.closed) put("span", s.text, "shut");
+  put("span", facts(far(t.m), level(t)), "size");
   b.onclick = () => pick(t, true).then(() => { if (picked === t) $("trail-name").focus({ preventScroll: true }); });
   li.append(b);
   return li;
+}
+/** No picture yet (a new trail): its line on a plain plate. */
+async function sketch(t, img) {
+  img.onerror = null;
+  try { await withLine(t); } catch { return; }
+  const k = Math.cos(t.at[0] * Math.PI / 180), xy = t.line.map(([y, x]) => [x * k, -y]);
+  const [xs, ys] = [0, 1].map((i) => xy.map((p) => p[i])), [x0, y0] = [Math.min(...xs), Math.min(...ys)];
+  const w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, z = Math.min(168 / (w || 1e-6), 92 / (h || 1e-6));
+  const d = xy.map(([x, y]) => `${(100 + (x - x0 - w / 2) * z).toFixed(1)},${(60 + (y - y0 - h / 2) * z).toFixed(1)}`).join(" ");
+  img.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 200 120"><polyline points="${d}" fill="none" stroke="#D8452A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}`;
 }
 
 function showNone(none) {
@@ -555,16 +574,41 @@ function apply(f, stay) {
   filter = f; drawTrails();
   if (picked && !admits(f, picked)) { moved = true; place = null; closeCard(); }
   refresh(true);
-  if (!stay && !inView.length && !items.length && !picked && !place) goNearest();
+  if (!stay && !inView.length && !items.length && !picked && !place && goNearest()) toast("No trails like that near here. These are the closest to Moab, Utah.");
 }
-function goNearest() {
-  const { mid } = view(), near = nearestFew(trails.filter((t) => admits(filter, t)), mid);
-  if (!near.length) return;
+/** Brings the trails nearest `p` into view, or Moab's when `p` is unknown or has
+ * none in reach. Says whether it was Moab's. */
+function goNearest(p = view().mid, zoom = map.getZoom()) {
+  const { near, moab } = nearestTo(trails.filter((t) => admits(filter, t)), p);
+  if (!near.length) return false;
   held = true; // the list waits for the map to arrive
-  const one = metres(mid, near[0]) < 3e6; // both on one screen: only ever zoom out
-  if (one) fit([mid, ...near], map.getZoom()); else fit(near, 7);
+  if (moab) fit([MOAB, ...near], OPEN_ZOOM); else fit([p, ...near], zoom);
   const there = () => { held = false; refresh(true); };
   if (map.isMoving()) map.once("moveend", there); else there();
+  return moab;
+}
+
+/** The visitor's place, asked for only on a tap. Rejects with why not: "off" or
+ * "lost". Some browsers never answer when the question is waved away. */
+const whereAmI = () => new Promise((ok, no) => {
+  if (!navigator.geolocation) { no("lost"); return; }
+  setTimeout(no, 20000, "lost");
+  navigator.geolocation.getCurrentPosition(({ coords: c }) => ok([c.latitude, c.longitude]), (e) => no(e.code === 1 ? "off" : "lost"), { maximumAge: 600000, timeout: 15000 });
+});
+const NO_PLACE = {
+  off: "Location is off for this site, so we can’t find trails near you.",
+  lost: "We couldn’t find your location.",
+};
+/** "Show the nearest": to the visitor, not to the middle of the map. */
+async function showNearest() {
+  const b = $("none-near"), words = b.textContent, from = map.getCenter().toString();
+  b.disabled = true; b.textContent = "Finding you…";
+  let p = null, why = "";
+  try { p = await whereAmI(); } catch (e) { why = NO_PLACE[e]; }
+  b.disabled = false; b.textContent = words;
+  // They went on without us: leave the map where they put it.
+  if (!listing || picked || place || map.getCenter().toString() !== from) return;
+  if (goNearest(p, OPEN_ZOOM)) toast(`${why || "We have no trails near you yet."} Here are trails around Moab, Utah.`);
 }
 
 // The filter sheet: nothing changes until "Show trails".
@@ -897,16 +941,17 @@ async function restore() {
 /** Where the map opens. A visitor who already lets this site read their location starts
  * there; we never ask on load. Everyone else, any country, starts at Moab
  * (2026-12-22). */
-const MOAB = { center: [-109.55, 38.6], zoom: 9.5 };
+const OPEN_ZOOM = 9.5;
 async function opening() {
+  const moab = { center: MOAB.toReversed(), zoom: OPEN_ZOOM };
   try {
-    if ((await navigator.permissions.query({ name: "geolocation" })).state !== "granted") return MOAB;
+    if ((await navigator.permissions.query({ name: "geolocation" })).state !== "granted") return moab;
     const { coords: c } = await new Promise((ok, no) => {
       setTimeout(no, 3000); // the map does not wait longer than this
       navigator.geolocation.getCurrentPosition(ok, no, { maximumAge: 600000, timeout: 3000 });
     });
-    return { center: [c.longitude, c.latitude], zoom: 9.5 };
-  } catch { return MOAB; }
+    return { center: [c.longitude, c.latitude], zoom: OPEN_ZOOM };
+  } catch { return moab; }
 }
 
 async function main() {
@@ -926,7 +971,9 @@ async function main() {
   globalThis.planner = { map, state: () => ({ items, sum: whole() }) };
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-  map.addControl(new maplibregl.GeolocateControl({ fitBoundsOptions: { maxZoom: 12 } }), "top-right");
+  const me = new maplibregl.GeolocateControl({ fitBoundsOptions: { maxZoom: 12 } });
+  me.on("error", (e) => toast(e.code === 1 ? NO_PLACE.off : NO_PLACE.lost));
+  map.addControl(me, "top-right");
   map.addControl(new maplibregl.ScaleControl({ unit: miles ? "imperial" : "metric" }), "bottom-right");
   let failed = 0;
   map.on("error", (e) => {
@@ -982,7 +1029,7 @@ for (const [down, up] of [["touchstart", ["touchend", "touchcancel"]], ["mousedo
 }
 $("l-filter").onclick = $("f-edit").onclick = openFilter;
 $("f-x").onclick = $("none-clear").onclick = clearFilter;
-$("none-near").onclick = goNearest;
+$("none-near").onclick = showNearest;
 $("f-close").onclick = () => $("filter").close();
 $("filter").onclick = (e) => { if (e.target === $("filter")) $("filter").close(); }; // beside it
 $("f-clear").onclick = () => { draft = ANY; drawSheet(); $("f-show").focus(); };

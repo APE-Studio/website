@@ -88,3 +88,16 @@ export function keepPlace(before, after, at) {
   const left = new Set(after);
   return before.slice(Math.max(0, before.indexOf(at))).find((id) => left.has(id)) ?? null;
 }
+
+/** The town the planner falls back on, [lat, lon]. */
+export const MOAB = [38.6, -109.55];
+/** Further than a long day's drive is not "near": from Israel the nearest trail
+ * we show is in England, 3,564 km away (website#108). */
+export const REACH = 1e6;
+/** Where "Show the nearest" goes from `p`: {near: the starts to show, moab: true
+ * when `p` is unknown or has nothing in reach, and they are Moab's instead}. */
+export function nearestTo(trails, p) {
+  const near = p ? nearestFew(trails, p) : [];
+  if (near.length && metres(p, near[0]) <= REACH) return { near, moab: false };
+  return { near: nearestFew(trails, MOAB), moab: true };
+}

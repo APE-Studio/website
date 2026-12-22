@@ -303,7 +303,7 @@ a:focus-visible, summary:focus-visible {
   color: var(--dust);
 }
 .decades-grid .free i { color: var(--orange); }
-.decades-grid .soon { opacity: .45; }
+.decades-grid .soon .rec { opacity: .45; }
 .decades-note { margin-top: 36px; max-width: 40em; color: #E9DED3; }
 
 .rest-grid {

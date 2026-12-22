@@ -1,0 +1,5 @@
+/* "Skip to content": the first link on every page, seen only when a keyboard reaches it. */
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 1000; padding: 10px 16px; border-radius: 8px;
+  background: #111; color: #fff; font: 600 16px/1.4 system-ui, sans-serif; text-decoration: none;
+  transform: translateY(-200%); }
+.skip-link:focus { transform: none; outline: 3px solid #fff; outline-offset: -5px; }

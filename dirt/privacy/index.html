@@ -308,7 +308,7 @@ and an error code, never the error's text.</p>
 
 <h2>What we deliberately do not collect</h2>
 <ul>
-<li><strong>Your location, in analytics.</strong> No coordinates, no routes and no trip names ever go into our analytics events, into advertising, or to any data broker. Routes reach our database only two ways, both for signed-in accounts only: the trip backup described above, handed back only to you, and a plan you choose to make public, shown to other drivers. A further exception is unavoidable and is not us: to <em>draw</em> a map, the map service — Google Maps on Android, Apple Maps on iPhone — must be asked for the map of the area you are looking at, and on the Map tab that area is where you are. Naming a saved drive asks the same companies about a point rounded to about 1 km. See <strong>Third parties</strong> below. Turning to a different tab stops it; nothing about the gauges or trip recording needs it.</li>
+<li><strong>Your location, in analytics.</strong> No coordinates, no routes and no trip names ever go into our analytics events, into advertising, or to any data broker. Routes reach our database only two ways, both for signed-in accounts only: the trip backup described above, handed back only to you, and a plan you choose to make public, shown to other drivers. A further exception is unavoidable: to <em>draw</em> a map that is not downloaded to the phone, the phone must ask for the map of the area you are looking at, and on the Map tab that area is where you are. The Map tab asks our own map host (see <strong>Map files</strong> below); the other maps ask Google on Android and Apple on iPhone. Naming a saved drive asks the same companies about a point rounded to about 1 km. See <strong>Third parties</strong> below. Turning to a different tab stops it; nothing about the gauges or trip recording needs it.</li>
 <li><strong>Your identity, unless you sign in.</strong> As a guest we hold no account, no email address and no name for you, and we never ask for one. If you do sign in, we hold what your provider hands us — see <strong>Your account</strong> above — and, if you make a plan public, the display name it is published under. Your phone number and your contacts we never collect either way, and on iPhone we do not ask for your name.</li>
 <li><strong>Your advertising ID</strong>, and no advertising or tracking networks. Dirt shows no ads and does not sell or share data with data brokers.</li>
 <li><strong>Your photos, files, microphone, or camera.</strong> Trip photos are shown on the phone only (see <strong>What stays on your device</strong>); none is ever sent to us.</li>
@@ -320,7 +320,7 @@ under Google's privacy policy (<a href="https://policies.google.com/privacy">htt
 iPhone it is Apple, under Apple's (<a href="https://www.apple.com/legal/privacy/">https://www.apple.com/legal/privacy/</a>).
 The roles are the same on both:</p>
 <ul>
-<li><strong>The map</strong> — Google Maps on Android, Apple Maps on iPhone — draws the Map tab, the map behind trip cards, and the map on a shared trip image. Drawing a map means asking that service for it, so the area being viewed is sent to Google or Apple. On the Map tab that area is centred on you, so this amounts to your approximate position; behind a trip card it is the area that trip covered. This is the map service receiving it in order to draw, not us collecting it — we get nothing back.</li>
+<li><strong>The map</strong> — Google Maps on Android, Apple Maps on iPhone — draws the route planner, the map behind trip cards, and the map on a shared trip image. The Map tab is not theirs: it is drawn from our own map files (see <strong>Map files</strong> below). Drawing a map means asking that service for it, so the area being viewed is sent to Google or Apple. In the route planner that area can be around where you are, so it can amount to your approximate position; behind a trip card it is the area that trip covered. This is the map service receiving it in order to draw, not us collecting it — we get nothing back.</li>
 <li><strong>Anthropic</strong> — reads the note you type in the day planner, if you type one, and nothing else, as described under <a href="#day-planner">Day planner</a>.</li>
 <li><strong>Place search</strong> — when you search for a place in the route planner, the text you type and the area of the map you are looking at are sent to your phone's own place search, which returns matching places: Apple's on iPhone, and on Android the one built into your phone, usually Google's. They receive it under their own privacy policies; we receive none of it.</li>
 <li><strong>Names for your drives</strong> — when you save a drive without a name, the app names it after the area, for example "Moab". To find that name, your phone sends a point from the drive, rounded to about 1 km, to its own place lookup: Apple's on iPhone, and usually Google's on Android. If that point has no name, it tries up to two more. The route is not sent, and we receive none of it. This happens for guests too. You can rename any drive.</li>
@@ -329,8 +329,20 @@ The roles are the same on both:</p>
 <li><strong>Sign-in</strong> — Sign in with Google or Sign in with Apple, only if you choose it. The provider shows its own account screen and tells us which account you picked so we can create or find your account. The provider learns that you signed in to Dirt.</li>
 </ul>
 <p>Choosing "continue as guest" involves neither company's sign-in or store,
-and the map service only as the viewport of a map you look at and the place
+and the map service and our map host only as the viewport of a map you look at, and the place
 lookup that names a saved drive.</p>
+<p id="map-files"><strong>Map files.</strong> The Map tab draws from map files we publish,
+made from OpenStreetMap: one map of the whole world, and the regions you
+can download for offline use. They are served from our own storage at
+<strong>Supabase</strong> (supabase.com) and <strong>Cloudflare</strong>
+(cloudflare.com, at maps.apestudios.app), to which we are moving them. When
+the Map tab shows an area that is not downloaded, the phone asks the host for
+the part of the file that covers that area, and when you download a region it
+asks for that region's files. Like any web server, the host then sees your
+IP address and which part of the map was asked for; nothing else is sent: no
+account, no install record, no location beyond the area being drawn. They
+handle those requests to serve the files for us. Inside a downloaded region the map is drawn from the phone and
+nothing is sent.</p>
 <p>Our own database is hosted by <strong>Supabase</strong> (supabase.com), which stores the
 install record, the anonymous usage events, your account and — if you are
 signed in — your backed-up trips, your public plans, and the reports and
@@ -348,12 +360,12 @@ no copy reaches us.</p>
 
 <h2>Permissions</h2>
 <ul>
-<li><strong>Location (precise, while using the app)</strong> — the gauges and trip recording, as described above. As a guest your exact position is never transmitted to us (Explore sends only a country code, see <a href="#public-plans">Plans you make public</a>, and the day planner a start point rounded to about 1 km, see <a href="#day-planner">Day planner</a>); it reaches the map service only as the viewport of a map you are looking at. If you sign in, the routes of the trips you record are uploaded to us as described under <strong>Trip backup</strong>, and a plan you make public is uploaded as described under <strong>Plans you make public</strong>.</li>
+<li><strong>Location (precise, while using the app)</strong> — the gauges and trip recording, as described above. As a guest your exact position is never transmitted to us (Explore sends only a country code, see <a href="#public-plans">Plans you make public</a>, and the day planner a start point rounded to about 1 km, see <a href="#day-planner">Day planner</a>); it reaches the map service or our map host only as the viewport of a map you are looking at. If you sign in, the routes of the trips you record are uploaded to us as described under <strong>Trip backup</strong>, and a plan you make public is uploaded as described under <strong>Plans you make public</strong>.</li>
 <li><strong>Recording with the screen off</strong> — a recording you started keeps running while the screen is locked, so the route is not cut short mid-drive. On Android this is a foreground service with its ongoing notification; on iPhone it is the location background mode, and iPhone shows its own indicator while it runs. Neither version asks for "always" location access, and neither records when you have not started a trip.</li>
 <li><strong>Motion sensors</strong> (iPhone asks; Android does not) — pitch and roll. Readings never leave the phone.</li>
 <li><strong>Photos</strong> (iPhone asks, only when you tap Show on a trip's page) — to find the photos you took during that trip. Declining it changes nothing else, and you can turn it on later in Settings. Android asks for no photo permission: the system photo picker shares only the photos you pick.</li>
 <li><strong>Notifications</strong> (Android) — shows the ongoing notification while a trip is recording. Declining it only hides that notification.</li>
-<li><strong>Internet</strong> — required by the map, store, sign-in, RevenueCat, Supabase and Anthropic services listed above.</li>
+<li><strong>Internet</strong> — required by the map, map files, store, sign-in, RevenueCat, Supabase, Cloudflare and Anthropic services listed above.</li>
 </ul>
 
 <h2>Children</h2>

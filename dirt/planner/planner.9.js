@@ -11,7 +11,8 @@ import { admits, ANY, BANDS, count, dotIn, keepPlace, LEVELS, lineIn, nearestFew
 import { arrange, best, countText, FINGER, ICON, iconPlace, NEAR, spaced, whereText } from "./places.1.js";
 import { estimate, haystack, placeNote, season, seasonCredit, words } from "./trail.1.js";
 
-const FILES = "https://lzyjffhxkwlbhahsqzko.supabase.co/storage/v1/object/public/maps";
+// Our map host, Cloudflare R2 (offroad-dashboard#738); the apps read the same files.
+const FILES = "https://maps.apestudios.app";
 const PLANET = { osm: `${FILES}/planet/osm-2026-10-27.pmtiles`, landcover: `${FILES}/planet/landcover-2026-11-02.pmtiles` };
 const here = new URL(".", import.meta.url).href;
 const $ = (id) => document.getElementById(id);

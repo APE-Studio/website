@@ -39,7 +39,7 @@
   <p>Dirt — APE Studios</p>
 </div></header>
 <main>
-<p><strong>Effective date:</strong> 21 December 2026<br>
+<p><strong>Effective date:</strong> 22 December 2026<br>
 <strong>Developer:</strong> APE Studios<br>
 <strong>Contact:</strong> <a href="mailto:support@apestudios.app">support@apestudios.app</a><br>
 <strong>Published at:</strong> <a href="https://apestudios.app/dirt/privacy/">https://apestudios.app/dirt/privacy/</a></p>
@@ -67,8 +67,8 @@ drives are never uploaded.</p>
 <div class="callout" id="delete">
 <h2>How to delete your account and your data</h2>
 <p>There are two ways, and either one erases everything we hold for you — your
-account, every trip backed up to it, every plan you made public, and the
-record of this install.</p>
+account, every trip backed up to it, every plan you made public, your
+difficulty votes, and the record of this install.</p>
 <p><strong>In the app.</strong> Profile → the gear → <strong>Account</strong> → <strong>Delete my account</strong>. It
 asks once to be sure, and then it is done immediately. Trips saved on the
 phone itself stay on the phone; you can delete those from the Trips tab.</p>
@@ -124,7 +124,8 @@ is not used for advertising or profiling, is not sold, and is not shared with
 data brokers. No one but you can read your trips: the database enforces, per
 row, that a trip is readable only by the account that recorded it.</p>
 <p><strong>How to avoid it entirely:</strong> continue as guest. Guests get the whole app —
-every gauge, the map, trip recording, trophies — with no upload of any kind.</p>
+every gauge, the map, trip recording, trophies — and their drives are never
+uploaded.</p>
 <p><strong>How to delete it.</strong> Deleting a trip in the app deletes it from the database
 too. Deleting your account deletes every trip stored against it, along with
 everything else we hold for you. Email <a href="mailto:support@apestudios.app">support@apestudios.app</a> to have your
@@ -167,6 +168,24 @@ list; they are not told.</p>
 hidden-driver list along with everything else.</p>
 <p>What may be published, and how reports and removal work, is in the
 <a href="../terms/#public-plans">Terms of Service</a>.</p>
+
+<h2 id="difficulty-votes">Difficulty votes (only if you answer)</h2>
+<p>After a drive that followed a route you saved from Explore, the app may ask
+<strong>How hard was it?</strong> You can answer Easy, Medium or Hard, or tap
+<strong>Skip</strong>. This is the same for guests and for signed-in drivers.</p>
+<p><strong>If you answer, we keep:</strong> which route it was, your answer, and when
+you gave or changed it, stored against your account, or against your anonymous
+install identifier if you are a guest. A vote therefore tells us that you drove
+that route. It does not contain your recorded drive or your position: the phone
+itself works out that the drive followed the route. If you skip, no vote is
+sent.</p>
+<p><strong>What it is used for:</strong> to learn how hard drivers find a route. Other
+drivers cannot see how you voted. Votes are not sold and not used for
+advertising.</p>
+<p><strong>How long we keep it:</strong> until your account or guest record is deleted,
+or the route is removed from our server. To have your votes deleted without
+deleting your account, write to
+<a href="mailto:support@apestudios.app">support@apestudios.app</a>.</p>
 
 <h2 id="day-planner">Day planner (only when you use it)</h2>
 <p>The day planner builds a day out of the routes in Explore. When you open it,
@@ -328,7 +347,7 @@ nothing is sent.</p>
 <p>Our own database is hosted by <strong>Supabase</strong> (supabase.com), which stores the
 install record, the anonymous usage events, your account and — if you are
 signed in — your backed-up trips, your public plans, and the reports and
-hidden drivers you file, and the count of days you have planned, on our behalf and does not use any of it
+hidden drivers you file, your difficulty votes, and the count of days you have planned, on our behalf and does not use any of it
 for its own purposes.</p>
 <p><strong>RevenueCat</strong> (revenuecat.com) checks and records your Pro
 purchase on our behalf, as described under <strong>What we collect</strong>, and does not
@@ -356,9 +375,10 @@ information from anyone, including children.</p>
 
 <h2>Your rights</h2>
 <p><strong>As a guest</strong>, your trips, routes and settings are yours alone and never
-reach us, so there is nothing on our side to export or correct — delete
-individual trips in the app, or uninstall to remove everything. For the
-anonymous install record we do hold:</p>
+reach us, so there is nothing of those on our side to export or correct — delete
+individual trips in the app, or uninstall to remove them all from the phone. For
+the anonymous install record we do hold, and any
+<a href="#difficulty-votes">difficulty votes</a> stored with it:</p>
 <ul>
 <li><strong>Deleting the app deletes it.</strong> Uninstalling ends the anonymous identifier permanently. We keep no way to link a future install to a past one.</li>
 <li><strong>You can ask us to erase it sooner.</strong> Email <a href="mailto:support@apestudios.app">support@apestudios.app</a> from the device in question and we will delete the record and the identifier behind it.</li>
@@ -366,13 +386,13 @@ anonymous install record we do hold:</p>
 <p>Because a guest identifier is anonymous by design, we may be unable to locate
 a specific record from an email alone — which is a consequence of collecting
 as little as we do, not a refusal.</p>
-<p><strong>If you are signed in</strong>, we hold your account and your backed-up trips, and
-uninstalling no longer removes them. You can:</p>
+<p><strong>If you are signed in</strong>, we hold your account, your backed-up trips and
+your difficulty votes, and uninstalling no longer removes them. You can:</p>
 <ul>
 <li><strong>Delete individual trips</strong> in the app; each one is deleted from the database too.</li>
 <li><strong>Unpublish a plan</strong> at any time; it is removed from the server. Copies other drivers saved before then stay with them.</li>
 <li><strong>Sign out</strong>, which stops further uploads and leaves your drives on the phone. What is already backed up stays until you delete it or delete the account.</li>
-<li><strong>Delete your account and everything in it</strong> — every trip, every public plan, your reports, the account record, and the install record behind it — by emailing <a href="mailto:support@apestudios.app">support@apestudios.app</a>. We do not need a reason, and because a signed-in account has an email address we can find it.</li>
+<li><strong>Delete your account and everything in it</strong> — every trip, every public plan, your reports, your difficulty votes, the account record, and the install record behind it — by emailing <a href="mailto:support@apestudios.app">support@apestudios.app</a>. We do not need a reason, and because a signed-in account has an email address we can find it.</li>
 <li><strong>Ask for a copy</strong> of what we hold for you, at the same address.</li>
 <li><strong>Ask us to delete your purchase record at RevenueCat</strong>, at the same
   address. Guests can ask too.</li>
@@ -385,7 +405,9 @@ you are seen in another country or delete your account, and counts for 30
 days after it was last seen. Usage events are attached to the
 install record and are deleted with it. A public plan is kept while it is
 public and deleted when you unpublish it or delete your account. Reports are
-kept while the plan they are about exists. The count of planned days is kept
+kept while the plan they are about exists. A difficulty vote is kept until
+your account or guest record is deleted, or the route it is about is removed.
+The count of planned days is kept
 against your identifier and deleted with it.</p>
 
 <h2>Changes</h2>

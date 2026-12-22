@@ -320,7 +320,7 @@ under Google's privacy policy (<a href="https://policies.google.com/privacy">htt
 iPhone it is Apple, under Apple's (<a href="https://www.apple.com/legal/privacy/">https://www.apple.com/legal/privacy/</a>).
 The roles are the same on both:</p>
 <ul>
-<li><strong>The map</strong> — Google Maps on Android, Apple Maps on iPhone — draws the route planner, the map behind trip cards, and the map on a shared trip image. The Map tab is not theirs: it is drawn from our own map files (see <strong>Map files</strong> below). Drawing a map means asking that service for it, so the area being viewed is sent to Google or Apple. On the Map tab that area is centred on you, so this amounts to your approximate position; behind a trip card it is the area that trip covered. This is the map service receiving it in order to draw, not us collecting it — we get nothing back.</li>
+<li><strong>The map</strong> — Google Maps on Android, Apple Maps on iPhone — draws the route planner, the map behind trip cards, and the map on a shared trip image. The Map tab is not theirs: it is drawn from our own map files (see <strong>Map files</strong> below). Drawing a map means asking that service for it, so the area being viewed is sent to Google or Apple. In the route planner that area can be around where you are, so it can amount to your approximate position; behind a trip card it is the area that trip covered. This is the map service receiving it in order to draw, not us collecting it — we get nothing back.</li>
 <li><strong>Anthropic</strong> — reads the note you type in the day planner, if you type one, and nothing else, as described under <a href="#day-planner">Day planner</a>.</li>
 <li><strong>Place search</strong> — when you search for a place in the route planner, the text you type and the area of the map you are looking at are sent to your phone's own place search, which returns matching places: Apple's on iPhone, and on Android the one built into your phone, usually Google's. They receive it under their own privacy policies; we receive none of it.</li>
 <li><strong>Names for your drives</strong> — when you save a drive without a name, the app names it after the area, for example "Moab". To find that name, your phone sends a point from the drive, rounded to about 1 km, to its own place lookup: Apple's on iPhone, and usually Google's on Android. If that point has no name, it tries up to two more. The route is not sent, and we receive none of it. This happens for guests too. You can rename any drive.</li>
@@ -341,8 +341,7 @@ the part of the file that covers that area, and when you download a region it
 asks for that region's files. Like any web server, the host then sees your
 IP address and which part of the map was asked for; nothing else is sent: no
 account, no install record, no location beyond the area being drawn. They
-serve the files on our behalf and do not use those requests for their own
-purposes. Inside a downloaded region the map is drawn from the phone and
+handle those requests to serve the files for us. Inside a downloaded region the map is drawn from the phone and
 nothing is sent.</p>
 <p>Our own database is hosted by <strong>Supabase</strong> (supabase.com), which stores the
 install record, the anonymous usage events, your account and — if you are

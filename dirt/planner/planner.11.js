@@ -938,13 +938,16 @@ async function main() {
   await new Promise((r) => map.once("style.load", r));
   addLayers(await regions);
   map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
-  // A phone starts with the credits folded; "© OpenStreetMap" stays on the map.
+  // The credits start folded; "© OpenStreetMap" stays on the map.
   // MapLibre opens them by itself whenever a source adds its credit, so the fold is ours.
-  if (innerWidth < 760) {
-    const box = $("map"), b = box.querySelector(".maplibregl-ctrl-attrib-button");
-    box.classList.add("quiet");
-    b?.addEventListener("click", (e) => { if (box.classList.contains("quiet")) { box.classList.remove("quiet"); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-  }
+  const box = $("map"), b = box.querySelector(".maplibregl-ctrl-attrib-button");
+  box.classList.add("quiet");
+  b?.addEventListener("click", (e) => {
+    if (!box.classList.contains("quiet")) return;
+    box.classList.remove("quiet");
+    // Open underneath already: MapLibre's own click would close them. After a drag they are closed, and it opens them.
+    if (b.parentElement.classList.contains("maplibregl-compact-show")) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   show();
   limitsReady.then((l) => { if (place) show(); if (l) set("zones", [...l.json.zones.filter((z) => !z.hidden).map((z) => [z, 0]), ...l.json.closed.map((z) => [z, 1])]
     .map(([z, closed]) => feature({ type: "MultiPolygon", coordinates: rings(z) }, { closed }))); });

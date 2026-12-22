@@ -894,7 +894,23 @@ async function restore() {
   return true;
 }
 
+/** Where the map opens. A visitor who already lets this site read their location starts
+ * there; we never ask on load. Everyone else, any country, starts at Moab
+ * (2026-12-22). */
+const MOAB = { center: [-109.55, 38.6], zoom: 9.5 };
+async function opening() {
+  try {
+    if ((await navigator.permissions.query({ name: "geolocation" })).state !== "granted") return MOAB;
+    const { coords: c } = await new Promise((ok, no) => {
+      setTimeout(no, 3000); // the map does not wait longer than this
+      navigator.geolocation.getCurrentPosition(ok, no, { maximumAge: 600000, timeout: 3000 });
+    });
+    return { center: [c.longitude, c.latitude], zoom: 9.5 };
+  } catch { return MOAB; }
+}
+
 async function main() {
+  const from = opening();
   $("where").textContent = `Drawing works in Israel for now. Our trails are on the map in the US, Australia and Europe.`;
   $("how").textContent = `${tap} the map where you want to start, then where you want to go. The route follows dirt roads in between.`;
   let style;
@@ -905,7 +921,7 @@ async function main() {
   for (const [name, kind, max] of [["versatiles-shortbread", "osm", 14], ["versatiles-landcover", "landcover", 10]])
     src[name] = { type: "vector", tiles: [`og://${kind}/{z}/{x}/{y}`], minzoom: 0, maxzoom: max, attribution: src[name].attribution };
   try {
-    map = new maplibregl.Map({ container: "map", style, center: israel ? [35.0, 31.4] : [-109, 38.6], zoom: israel ? 7.3 : 4.6, maxZoom: 17, dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false });
+    map = new maplibregl.Map({ container: "map", style, ...await from, maxZoom: 17, dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false });
   } catch { toast("This browser cannot draw the map (WebGL is off).", true); return; }
   globalThis.planner = { map, state: () => ({ items, sum: whole() }) };
   map.touchZoomRotate.disableRotation();

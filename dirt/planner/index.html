@@ -24,13 +24,15 @@
 <script src="vendor/maplibre-gl.5.24.2.js" defer></script>
 <script src="planner.12.js" type="module"></script>
 <script src="/visits.9.js" defer></script>
+<link rel="stylesheet" href="/skip.1.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="bar">
   <a class="brand" href="/dirt/"><img src="/assets/offroad/icon-160-mud.webp" width="32" height="32" alt=""><span>Dirt</span></a>
   <a class="get" href="https://apps.apple.com/app/id6822019733">Download the app</a>
 </header>
-<main>
+<main id="main">
   <div id="map" role="region" aria-label="Map"></div>
   <form id="search" role="search" aria-label="Search the map">
     <input id="find" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search a place or trail" aria-label="Search a place or trail">
@@ -117,7 +119,7 @@
         <p>Places © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. One may be closed or gone.</p>
       </div>
     </div>
-    <div id="cta" hidden><p class="small">Roads from OpenStreetMap may be wrong or closed. This is not permission to drive.</p><button class="main" id="send" type="button">Send to my phone</button><p id="after" role="status" hidden></p></div>
+    <div id="cta" hidden><p class="small">Roads from OpenStreetMap may be wrong or closed. This is not permission to drive. <a href="/dirt/terms/">Terms</a> · <a href="/dirt/privacy/">Privacy</a></p><button class="main" id="send" type="button">Send to my phone</button><p id="after" role="status" hidden></p></div>
   </section>
   <dialog id="phone" aria-labelledby="phone-title">
     <h2 id="phone-title">Send to your phone</h2>

@@ -24,7 +24,7 @@
   main { max-width:720px; margin:0 auto; padding:32px 24px 72px; }
   h2 { font-family:'Caprasimo',serif; font-weight:400; font-size:1.35rem;
        margin:2.2em 0 .5em; color:var(--green); }
-  a { color:var(--amber); }
+  a { color:#8A5600; }
   li { margin:.4em 0; }
   .callout { background:#EFE7D0; border:1px solid var(--line); border-left:4px solid var(--amber);
              border-radius:10px; padding:4px 20px 16px; margin:1.6em 0; }
@@ -32,15 +32,17 @@
   footer { border-top:1px solid var(--line); color:var(--muted);
            font-size:.85rem; padding:20px 24px 48px; text-align:center; }
 </style>
+<link rel="stylesheet" href="/skip.1.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header><div class="wrap">
   <h1>Privacy Policy</h1>
   <p>Bump — APE Studios</p>
 </div></header>
-<main>
-<p><strong>Effective date:</strong> 14 December 2026<br>
-<strong>Developer:</strong> APE Studios<br>
+<main id="main">
+<p><strong>Effective date:</strong> 22 December 2026<br>
+<strong>Developer:</strong> APE Studios, operated by Isabel Maister<br>
 <strong>Contact:</strong> <a href="mailto:support@apestudios.app">support@apestudios.app</a><br>
 <strong>Published at:</strong> <a href="https://apestudios.app/baby-bump/privacy/">https://apestudios.app/baby-bump/privacy/</a></p>
 
@@ -49,7 +51,8 @@ day, a clock that counts weeks and days, and a way to look back. It runs on
 iPhone.</p>
 
 <p>The short version: <strong>photos stay on this phone. They are not uploaded.
-They leave only when you tap Share or Save to Photos.</strong> There is no account and no sign-in,
+They leave only when you share them, save them to Photos, or back up your
+iPhone.</strong> There is no account and no sign-in,
 and no server of ours ever receives a photo, a date, your due date or your
 name. The app does record how it is used (which screens you open, that you
 added a photo in week 12, that you made a comparison, errors, and when the
@@ -178,18 +181,18 @@ rights), and complain to your data protection authority.</p>
 <h2>What we deliberately do not do</h2>
 <ul>
 <li><strong>No upload of photos or dates.</strong> There is no cloud copy of your album on our side, ever.</li>
-<li><strong>No automatic saving to your Camera Roll.</strong> A photo reaches your Photos library only when you tap Save to Photos on it.</li>
+<li><strong>No automatic saving to your Camera Roll, unless you turn it on.</strong> A photo reaches your Photos library when you tap Save to Photos on it, or if you switch on "Save copies to Photos" in Settings. That setting is off until you turn it on.</li>
 <li><strong>No iCloud Photos as the source of truth.</strong> The app reads its own files, not your library.</li>
 <li><strong>No Files app sharing.</strong> The album folder is not exposed to the Files app or to other apps.</li>
 <li><strong>No dates, names or photos in app events.</strong> Only week numbers, counts and which button or screen.</li>
 <li><strong>No advertising, no tracking, no advertising ID, no data brokers.</strong> No third-party analytics or crash-reporting service: crash and freeze reports come from iOS itself and go only into our own app events.</li>
-<li><strong>No health data.</strong> The app does not read or write Apple Health.</li>
+<li><strong>No Apple Health.</strong> The app does not read or write it. The pregnancy week, the rough stage and how you set the clock, all in the app events above, are the only things about your pregnancy that reach us.</li>
 </ul>
 
 <h2>Permissions</h2>
 <ul>
 <li><strong>Camera</strong> — asked the first time you tap to take a photo, never at launch. If you decline, you can still import photos.</li>
-<li><strong>Add to Photos</strong> — asked the first time you tap Save to Photos. This is Apple's add-only permission: the app can add pictures and cannot see or change your library. Share needs no permission.</li>
+<li><strong>Add to Photos</strong> — asked the first time you tap Save to Photos or switch on "Save copies to Photos". This is Apple's add-only permission: the app can add pictures and cannot see or change your library. Share needs no permission.</li>
 <li><strong>Read your Photos</strong> — never asked. Importing uses the iOS picker, which needs no permission.</li>
 <li><strong>Notifications</strong> — asked only if you set a daily reminder. Declining just means no reminder.</li>
 </ul>

@@ -154,8 +154,12 @@ used for advertising.</p>
 <p><strong>Which plans Explore lists:</strong> those from the country you are in. The
 phone works out the country itself and sends us only its two-letter code (for
 example IL or US) with the request for the list, never your position. With no
-location permission it uses the region set on the phone instead. We use the
-code to pick the plans and do not store it.</p>
+location permission it uses the region set on the phone instead. In the US,
+when the list is nearest first and for the drivers' routes shown on the map,
+the phone also works out which state it is in and sends only that state's
+area name (for example us_utah), so the nearest routes are read from your
+state rather than the whole country; with no state it sends none. We use the
+code and the state to pick the plans and do not store them.</p>
 <p><strong>Unpublishing.</strong> Switch a plan back to private, or delete it, and it is
 removed from our server and from other drivers' lists. Editing a public plan
 updates the public copy. <strong>Copies other drivers already saved stay on their
@@ -258,8 +262,11 @@ disposable — see <strong>Your account</strong> above.</p>
 <p><strong>Basic device and app information</strong>, attached to that identifier: your
 phone's model, its Android or iOS version, the version of Dirt you
 are running, your language and region, your Dirt settings (metric or
-imperial, day or night theme), and the vehicle make and model you pick — which
-is a choice from a fixed list, not free text, and which you can skip.</p>
+imperial, day or night theme). Versions up to 1.5 also sent the vehicle
+make and model you picked from a fixed list; the app no longer asks for it or
+sends it, and what an earlier version sent stays on your install record until
+you delete your account. The vehicle you can type on your Profile on iPhone is a different thing: see
+<strong>Your account</strong> above.</p>
 <p><strong>How the app is used.</strong> Anonymous events recording which screens you reach
 which actions you take and how long each visit to the app lasts — for example that a trip was recorded, that the
 Pro screen was shown, or that a trophy was earned. These carry no

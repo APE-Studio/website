@@ -154,8 +154,12 @@ used for advertising.</p>
 <p><strong>Which plans Explore lists:</strong> those from the country you are in. The
 phone works out the country itself and sends us only its two-letter code (for
 example IL or US) with the request for the list, never your position. With no
-location permission it uses the region set on the phone instead. We use the
-code to pick the plans and do not store it.</p>
+location permission it uses the region set on the phone instead. In the US,
+when the list is nearest first and for the drivers' routes shown on the map,
+the phone also works out which state it is in and sends only that state's
+area name (for example us_utah), so the nearest routes are read from your
+state rather than the whole country; with no state it sends none. We use the
+code and the state to pick the plans and do not store them.</p>
 <p><strong>Unpublishing.</strong> Switch a plan back to private, or delete it, and it is
 removed from our server and from other drivers' lists. Editing a public plan
 updates the public copy. <strong>Copies other drivers already saved stay on their
@@ -224,6 +228,8 @@ hold:</p>
 <ul>
 <li><strong>Your email address</strong>, so the account can be recognised as yours on a new phone. If you use Apple's <strong>Hide My Email</strong>, what we hold is the private relay address Apple creates for you, not your real one — mail we send to it is forwarded by Apple, and you can turn that off in your Apple ID settings at any time.</li>
 <li><strong>Whatever else your provider includes when it signs you in</strong>, which for Google is typically your display name and the web address of your profile picture, and for Apple is nothing beyond the address. We do not ask for these separately; they arrive inside the sign-in token and are stored with the account.</li>
+<li><strong>Your name and your vehicle</strong> (iPhone), if you add them. They are shown on your own Profile and to nobody else. The first time you sign in, Apple's screen offers to share your name, and you can change it or clear it there. You can also type both on Profile, for example "Jeep Wrangler 2023", and change or empty them at any time. They are kept with your account so they come back on a new phone, and they go when the account is deleted.</li>
+<li><strong>Your Profile photo</strong> (iPhone) is not part of the account. If you add one, a smaller copy is kept inside the app on your phone, without the place it was taken. It is never sent to us. You can remove it at any time, and deleting the account removes it.</li>
 </ul>
 <p>That is the whole of it. We do not receive your password, your contacts, or
 anything else from your Google or Apple account, and we never post anything
@@ -256,8 +262,11 @@ disposable — see <strong>Your account</strong> above.</p>
 <p><strong>Basic device and app information</strong>, attached to that identifier: your
 phone's model, its Android or iOS version, the version of Dirt you
 are running, your language and region, your Dirt settings (metric or
-imperial, day or night theme), and the vehicle make and model you pick — which
-is a choice from a fixed list, not free text, and which you can skip.</p>
+imperial, day or night theme). Versions up to 1.5 also sent the vehicle
+make and model you picked from a fixed list; the app no longer asks for it or
+sends it, and what an earlier version sent stays on your install record until
+you delete your account. The vehicle you can type on your Profile on iPhone is a different thing: see
+<strong>Your account</strong> above.</p>
 <p><strong>How the app is used.</strong> Anonymous events recording which screens you reach
 which actions you take and how long each visit to the app lasts — for example that a trip was recorded, that the
 Pro screen was shown, or that a trophy was earned. These carry no
@@ -314,9 +323,9 @@ and an error code, never the error's text.</p>
 <h2>What we deliberately do not collect</h2>
 <ul>
 <li><strong>Your location, in analytics.</strong> No coordinates, no routes and no trip names ever go into our analytics events, into advertising, or to any data broker. Routes reach our database only two ways, both for signed-in accounts only: the trip backup described above, handed back only to you, and a plan you choose to make public, shown to other drivers. A further exception is unavoidable: to <em>draw</em> a map that is not downloaded to the phone, the phone must ask for the map of the area you are looking at, and on the Map tab that area is where you are. The Map tab asks our own map host (see <strong>Map files</strong> below); the other maps ask Google on Android and Apple on iPhone. Naming a saved drive asks the same companies about a point rounded to about 1 km. See <strong>Third parties</strong> below. Turning to a different tab stops it; nothing about the gauges or trip recording needs it.</li>
-<li><strong>Your identity, unless you sign in.</strong> As a guest we hold no account, no email address and no name for you, and we never ask for one. If you do sign in, we hold what your provider hands us — see <strong>Your account</strong> above — and, if you make a plan public, the display name it is published under. Your phone number and your contacts we never collect either way, and on iPhone we do not ask for your name.</li>
+<li><strong>Your identity, unless you sign in.</strong> As a guest we hold no account, no email address and no name for you, and we never ask for one. If you do sign in, we hold what your provider hands us — see <strong>Your account</strong> above — and, if you make a plan public, the display name it is published under. On iPhone we also hold the name and the vehicle on your Profile, if you added them. Your phone number and your contacts we never collect either way.</li>
 <li><strong>Your advertising ID</strong>, and no advertising or tracking networks. Dirt shows no ads and does not sell or share data with data brokers.</li>
-<li><strong>Your photos, files, microphone, or camera.</strong> Trip photos are shown on the phone only (see <strong>What stays on your device</strong>); none is ever sent to us.</li>
+<li><strong>Your photos, files, microphone, or camera.</strong> Trip photos and your Profile photo are shown on the phone only (see <strong>What stays on your device</strong>); none is ever sent to us.</li>
 </ul>
 
 <h2>Third parties</h2>

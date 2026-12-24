@@ -228,8 +228,8 @@ hold:</p>
 <ul>
 <li><strong>Your email address</strong>, so the account can be recognised as yours on a new phone. If you use Apple's <strong>Hide My Email</strong>, what we hold is the private relay address Apple creates for you, not your real one — mail we send to it is forwarded by Apple, and you can turn that off in your Apple ID settings at any time.</li>
 <li><strong>Whatever else your provider includes when it signs you in</strong>, which for Google is typically your display name and the web address of your profile picture, and for Apple is nothing beyond the address. We do not ask for these separately; they arrive inside the sign-in token and are stored with the account.</li>
-<li><strong>Your name and your vehicle</strong> (iPhone), if you add them. They are shown on your own Profile and to nobody else. The first time you sign in, Apple's screen offers to share your name, and you can change it or clear it there. You can also type both on Profile, for example "Jeep Wrangler 2023", and change or empty them at any time. They are kept with your account so they come back on a new phone, and they go when the account is deleted.</li>
-<li><strong>Your Profile photo</strong> (iPhone) is not part of the account. If you add one, a smaller copy is kept inside the app on your phone, without the place it was taken. It is never sent to us. You can remove it at any time, and deleting the account removes it.</li>
+<li><strong>Your name and your vehicle</strong>, if you add them. They are shown on your own Profile and to nobody else. On iPhone, the first time you sign in, Apple's screen offers to share your name, and you can change it or clear it there. On Android, the name starts as the one on your Google account, or the public name you already used in the app. You can also type both on Profile, for example "Jeep Wrangler 2023", and change or empty them at any time. They are kept with your account so they come back on a new phone, and they go when the account is deleted.</li>
+<li><strong>Your Profile photo</strong> is not part of the account. If you add one, a smaller copy is kept inside the app on your phone, without the place it was taken. It is never sent to us. You can remove it at any time, and deleting the account removes it.</li>
 </ul>
 <p>That is the whole of it. We do not receive your password, your contacts, or
 anything else from your Google or Apple account, and we never post anything
@@ -265,7 +265,7 @@ are running, your language and region, your Dirt settings (metric or
 imperial, day or night theme). Versions up to 1.5 also sent the vehicle
 make and model you picked from a fixed list; the app no longer asks for it or
 sends it, and what an earlier version sent stays on your install record until
-you delete your account. The vehicle you can type on your Profile on iPhone is a different thing: see
+you delete your account. The vehicle you can type on your Profile is a different thing: see
 <strong>Your account</strong> above.</p>
 <p><strong>How the app is used.</strong> Anonymous events recording which screens you reach
 which actions you take and how long each visit to the app lasts — for example that a trip was recorded, that the
@@ -323,7 +323,7 @@ and an error code, never the error's text.</p>
 <h2>What we deliberately do not collect</h2>
 <ul>
 <li><strong>Your location, in analytics.</strong> No coordinates, no routes and no trip names ever go into our analytics events, into advertising, or to any data broker. Routes reach our database only two ways, both for signed-in accounts only: the trip backup described above, handed back only to you, and a plan you choose to make public, shown to other drivers. A further exception is unavoidable: to <em>draw</em> a map that is not downloaded to the phone, the phone must ask for the map of the area you are looking at, and on the Map tab that area is where you are. The Map tab asks our own map host (see <strong>Map files</strong> below); the other maps ask Google on Android and Apple on iPhone. Naming a saved drive asks the same companies about a point rounded to about 1 km. See <strong>Third parties</strong> below. Turning to a different tab stops it; nothing about the gauges or trip recording needs it.</li>
-<li><strong>Your identity, unless you sign in.</strong> As a guest we hold no account, no email address and no name for you, and we never ask for one. If you do sign in, we hold what your provider hands us — see <strong>Your account</strong> above — and, if you make a plan public, the display name it is published under. On iPhone we also hold the name and the vehicle on your Profile, if you added them. Your phone number and your contacts we never collect either way.</li>
+<li><strong>Your identity, unless you sign in.</strong> As a guest we hold no account, no email address and no name for you, and we never ask for one. If you do sign in, we hold what your provider hands us — see <strong>Your account</strong> above — and, if you make a plan public, the display name it is published under. We also hold the name and the vehicle on your Profile, if they are there. Your phone number and your contacts we never collect either way.</li>
 <li><strong>Your advertising ID</strong>, and no advertising or tracking networks. Dirt shows no ads and does not sell or share data with data brokers.</li>
 <li><strong>Your photos, files, microphone, or camera.</strong> Trip photos and your Profile photo are shown on the phone only (see <strong>What stays on your device</strong>); none is ever sent to us.</li>
 </ul>
@@ -339,7 +339,7 @@ The roles are the same on both:</p>
 <li><strong>Place search</strong> — when you search for a place in the route planner, the text you type and the area of the map you are looking at are sent to your phone's own place search, which returns matching places: Apple's on iPhone, and on Android the one built into your phone, usually Google's. They receive it under their own privacy policies; we receive none of it.</li>
 <li><strong>Names for your drives</strong> — when you save a drive without a name, the app names it after the area, for example "Moab". To find that name, your phone sends a point from the drive, rounded to about 1 km, to its own place lookup: Apple's on iPhone, and usually Google's on Android. If that point has no name, it tries up to two more. The route is not sent, and we receive none of it. This happens for guests too. You can rename any drive.</li>
 <li><strong>The store</strong> — Google Play Billing on Android, the App Store on iPhone — processes Pro subscriptions and the one-time purchase, and tells our server about the purchase as described under <strong>What we collect</strong>. Payment details are handled entirely by the store; the app never sees or stores payment information.</li>
-<li><strong>The rating prompt</strong> — on Android it opens the app's Play Store listing; on iPhone it is Apple's own rating sheet, which Apple shows or withholds.</li>
+<li><strong>The rating prompt</strong> — it is Google's own rating window on Android and Apple's own rating sheet on iPhone, which Google or Apple shows or withholds. The Rate Dirt row in settings opens the app's store page.</li>
 <li><strong>Sign-in</strong> — Sign in with Google or Sign in with Apple, only if you choose it. The provider shows its own account screen and tells us which account you picked so we can create or find your account. The provider learns that you signed in to Dirt.</li>
 </ul>
 <p>Choosing "continue as guest" involves neither company's sign-in or store,

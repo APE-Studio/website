@@ -119,7 +119,19 @@ a:focus-visible, summary:focus-visible {
 .store { margin-top: 22px; }
 .store-badge { display: inline-block; line-height: 0; border-radius: 10px; }
 .store-badge img { height: 50px; width: auto; }
+/* Google's badge file has an empty margin around it: size it up, pull the margin in */
+.store-play img { height: 74px; margin: -12px; max-width: none; }
 .store { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
+/* Small phones: both badges stay on one row */
+@media (max-width: 379.98px) {
+  .store { gap: 12px 10px; }
+  .store-badge img { height: 44px; }
+  .store-play img { height: 65px; margin: -10.5px; }
+}
+@media (max-width: 339.98px) {
+  .store-badge img { height: 41px; }
+  .store-play img { height: 61px; margin: -10px; }
+}
 .plan-btn {
   display: inline-flex; align-items: center; height: 50px; padding: 0 22px;
   border: 2px solid currentColor; border-radius: 10px;

@@ -366,7 +366,7 @@ function openIcon(i) {
 const level = (t) => t.d && t.d[0].toUpperCase() + t.d.slice(1);
 const facts = (...parts) => parts.filter(Boolean).join(" · ");
 const height = (m) => `${Math.round(miles ? m * 3.28084 : m)} ${miles ? "ft" : "m"}`;
-const COUNTRY = { US: "USA", AU: "Australia", EU: "Europe" };
+const COUNTRY = { US: "USA", AU: "Australia", EU: "Europe", MX: "Mexico" };
 
 async function pick(t, fly) {
   try { await withLine(t); } catch { toast("That trail did not load. Try again."); return; }
@@ -956,7 +956,7 @@ async function opening() {
 
 async function main() {
   const from = opening();
-  $("where").textContent = `Drawing works in Israel for now. Our trails are on the map in the US, Australia and Europe.`;
+  $("where").textContent = `Drawing works in Israel for now. Our trails are on the map in the US, Mexico, Australia and Europe.`;
   $("how").textContent = `${tap} the map where you want to start, then where you want to go. The route follows dirt roads in between.`;
   let style;
   try { style = await get("data/style.json"); } catch { toast("The map did not load. Reload the page to try again.", true); return; }

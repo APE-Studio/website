@@ -19,12 +19,12 @@
   if (isAndroid) {
     url = me.getAttribute("data-android");
     label = "Get it on Google Play";
-    badge = "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png";
+    badge = "/assets/studio/badge-google-play.png";
     cls = "sd-play";
   } else if (isApple) {
     url = me.getAttribute("data-ios");
     label = "Download on the App Store";
-    badge = "https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83";
+    badge = "/assets/studio/badge-app-store.svg";
     cls = "sd-apple";
   }
   if (!url) return;

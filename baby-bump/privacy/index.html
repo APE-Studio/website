@@ -55,7 +55,7 @@ They leave only when you share them, save them to Photos, or back up your
 iPhone.</strong> There is no account and no sign-in,
 and no server of ours ever receives a photo, a date, your due date or your
 name. The app does record how it is used (which screens you open, that you
-added a photo in week 12, that you made a comparison, errors, and when the
+added a photo, that you made a comparison, errors, and when the
 app crashes or freezes) under a
 random ID that is not linked to you, so we can fix problems and see what to
 build next — see App events below. If you subscribe to Bump Pro, Apple
@@ -112,15 +112,15 @@ sends them, in small batches, to our database. If you are offline they wait
 on the phone and are sent later. Each record holds:</p>
 <ul>
 <li><strong>What happened</strong>: for example "opened the album", "went to
-  the next intro card", "added 3 photos from the library, weeks 10 to 12",
-  "deleted a photo in week 14", "switched the album to weeks", "made a
-  comparison 8 weeks apart", "turned reminders on", "opened the app from a
+  the next intro card", "added 3 photos from the library",
+  "deleted a photo", "switched the album to weeks", "made a comparison", "turned reminders on", "opened the app from a
   reminder", "opened the subscription screen", "a purchase or restore of
   Bump Pro went through or failed" (the plan and the result, never payment
-  details). Weeks are pregnancy week
-  numbers; the rough stage you pick in the intro (for example "second
-  trimester") and how you set the clock (last period, due date or weeks now)
-  are recorded, never the date itself.</li>
+  details). How you set the clock (last period,
+  due date or weeks now) is recorded, never the date or the week itself.
+  <strong>How far along you are is not sent.</strong> Versions 1.0.3 and
+  earlier did send the pregnancy week and the rough stage picked in the
+  intro; those records are deleted within two years of arriving.</li>
 <li><strong>Errors</strong>: where something went wrong in the app and a short
   error code (never the error text, which can contain file names).</li>
 <li><strong>Crashes and freezes</strong>: if the app crashes or freezes,
@@ -172,7 +172,7 @@ us as our processor, in the EU (Frankfurt). RevenueCat processes the
 subscription record for us as our processor, in the United States, under its
 data processing terms and the EU Standard Contractual Clauses. Our legal
 basis for the app events is our legitimate interest in fixing problems and
-improving the app, using records that carry no name, date or photo. For the
+improving the app, using records that carry no name, date, pregnancy week or photo. For the
 subscription record it is performing the contract you enter when you
 subscribe (unlocking and restoring Pro) and our legitimate interest in
 anonymous sales totals. You may object, ask for access or deletion (see Your
@@ -184,9 +184,9 @@ rights), and complain to your data protection authority.</p>
 <li><strong>No automatic saving to your Camera Roll, unless you turn it on.</strong> A photo reaches your Photos library when you tap Save to Photos on it, or if you switch on "Save copies to Photos" in Settings. That setting is off until you turn it on.</li>
 <li><strong>No iCloud Photos as the source of truth.</strong> The app reads its own files, not your library.</li>
 <li><strong>No Files app sharing.</strong> The album folder is not exposed to the Files app or to other apps.</li>
-<li><strong>No dates, names or photos in app events.</strong> Only week numbers, counts and which button or screen.</li>
+<li><strong>No dates, weeks, names or photos in app events.</strong> Only counts, settings and which button or screen.</li>
 <li><strong>No advertising, no tracking, no advertising ID, no data brokers.</strong> No third-party analytics or crash-reporting service: crash and freeze reports come from iOS itself and go only into our own app events.</li>
-<li><strong>No Apple Health.</strong> The app does not read or write it. The pregnancy week, the rough stage and how you set the clock, all in the app events above, are the only things about your pregnancy that reach us.</li>
+<li><strong>No Apple Health.</strong> The app does not read or write it. How far along you are stays on the phone.</li>
 </ul>
 
 <h2>Permissions</h2>

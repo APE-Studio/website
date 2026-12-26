@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Dirt</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5EFDF">
+<link rel="icon" href="/assets/studio/favicon.svg" type="image/svg+xml">
+<!-- One link for Dirt, for ads and posts. Opens by device:
+       iPhone, iPad   App Store
+       Android        Google Play
+       anything else  /dirt/ (both store buttons)
+     ?c=<campaign> (a-z, 0-9, hyphen, up to 40) becomes Apple's campaign token
+     (ct) and Google Play's utm_campaign, so each store shows installs per link.
+     pt is the studio's provider token from App Store Connect.
+     Nothing is counted or stored here. -->
+<noscript><meta http-equiv="refresh" content="0;url=/dirt/"></noscript>
+<script>
+(function () {
+  var c = new URLSearchParams(location.search).get("c") || "";
+  if (!/^[a-z0-9-]{1,40}$/.test(c)) c = "go-dirt";
+  var ua = navigator.userAgent || "";
+  var url = "/dirt/";
+  if (/Android/i.test(ua)) {
+    url = "https://play.google.com/store/apps/details?id=com.apestudio.offroaddashboard&referrer=" +
+      encodeURIComponent("utm_source=apestudios.app&utm_medium=link&utm_campaign=" + c);
+  } else if (/iPhone|iPad|iPod/i.test(ua) ||
+      (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) { // iPadOS says it is a Mac
+    url = "https://apps.apple.com/app/apple-store/id6822019733?pt=129371800&ct=" + c + "&mt=8";
+  }
+  location.replace(url);
+})();
+</script>
+<style>
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px;
+         background: #F5EFDF; color: #1F1A1C; font-family: system-ui, -apple-system, sans-serif; text-align: center; }
+  a { color: inherit; font-weight: 600; }
+</style>
+</head>
+<body>
+  <p>Opening Dirt…<br>
+  <a href="/dirt/">Open it here</a> if nothing happens.</p>
+</body>
+</html>
